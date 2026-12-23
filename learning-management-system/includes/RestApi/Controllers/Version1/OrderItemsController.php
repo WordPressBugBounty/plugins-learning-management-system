@@ -501,10 +501,6 @@ class OrderItemsController extends PostsController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		$order_item = $this->get_object( absint( $request['id'] ) );
 
 		if ( ! is_object( $order_item ) ) {
@@ -512,21 +508,19 @@ class OrderItemsController extends PostsController {
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
 		}
 
-		$order = masteriyo_get_order( $order_item->get_order_id() );
+		$order_error = $this->missing_order_error( $order_item );
 
-		if ( ! is_object( $order ) ) {
-			return new \WP_Error(
-				'masteriyo_rest_cannot_read',
-				__( 'Could not read the order object.', 'learning-management-system' ),
-				array(
-					'status' => rest_authorization_required_code(),
-				)
-			);
+		if ( $order_error ) {
+			return $order_error;
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		$cap = masteriyo_is_current_user_post_author( $order_item->get_order_id() ) ? 'read_orders' : 'read_others_orders';
@@ -566,7 +560,7 @@ class OrderItemsController extends PostsController {
 				'masteriyo_rest_cannot_read',
 				__( 'Could not read the order object.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
 		}
@@ -609,14 +603,17 @@ class OrderItemsController extends PostsController {
 		$order_id = isset( $request['order_id'] ) ? absint( $request['order_id'] ) : 0;
 		$order    = masteriyo_get_order( $order_id );
 
-		if (
-			! $order_id ||
-			! is_object( $order ) ||
-			(
-				! masteriyo_is_current_user_post_author( $order_id ) &&
-				! masteriyo_is_current_user_admin()
-			)
-		) {
+		if ( ! $order_id || ! is_object( $order ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_id',
+				__( 'Invalid order ID.', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		if ( ! masteriyo_is_current_user_post_author( $order_id ) && ! masteriyo_is_current_user_admin() ) {
 			return new \WP_Error(
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid order ID.', 'learning-management-system' ),
@@ -655,20 +652,29 @@ class OrderItemsController extends PostsController {
 			);
 		}
 
+		$order_item = $this->get_object( absint( $request['id'] ) );
+
+		if ( ! is_object( $order_item ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_id',
+				__( 'Invalid ID.', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		$order_error = $this->missing_order_error( $order_item );
+
+		if ( $order_error ) {
+			return $order_error;
+		}
+
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
 			return true;
 		}
 
-		$order_item = $this->get_object( absint( $request['id'] ) );
-
-		if (
-			! $order_item ||
-			! is_object( $order_item ) ||
-			(
-				! masteriyo_is_current_user_post_author( $order_item->get_order_id() ) &&
-				! masteriyo_is_current_user_admin()
-			)
-		) {
+		if ( ! masteriyo_is_current_user_post_author( $order_item->get_order_id() ) && ! masteriyo_is_current_user_admin() ) {
 			return new \WP_Error(
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid order ID.', 'learning-management-system' ),
@@ -707,10 +713,6 @@ class OrderItemsController extends PostsController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		$order_item = $this->get_object( absint( $request['id'] ) );
 
 		if ( ! is_object( $order_item ) ) {
@@ -718,9 +720,29 @@ class OrderItemsController extends PostsController {
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
+		}
+
+		$order_error = $this->missing_order_error( $order_item );
+
+		if ( $order_error ) {
+			return $order_error;
+		}
+
+		if ( isset( $request['order_id'] ) && ! is_object( masteriyo_get_order( absint( $request['order_id'] ) ) ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_id',
+				__( 'Invalid order ID.', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		if (
@@ -766,5 +788,25 @@ class OrderItemsController extends PostsController {
 	 */
 	protected function check_item_permission( $object_type, $context = 'read', $object_id = 0 ) {
 		return true;
+	}
+
+	/**
+	 * A 404 error when the order an order item belongs to no longer exists.
+	 *
+	 * @param \Masteriyo\Models\Order\OrderItem $order_item Order item.
+	 * @return \WP_Error|null
+	 */
+	private function missing_order_error( $order_item ) {
+		if ( is_object( masteriyo_get_order( $order_item->get_order_id() ) ) ) {
+			return null;
+		}
+
+		return new \WP_Error(
+			'masteriyo_rest_cannot_read',
+			__( 'Could not read the order object.', 'learning-management-system' ),
+			array(
+				'status' => 404,
+			)
+		);
 	}
 }

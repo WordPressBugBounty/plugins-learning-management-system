@@ -477,6 +477,9 @@ class UserCoursesController extends CrudController {
 
 		$args['paged'] = $args['page'];
 
+		// Undeclared; would reach SQL unprepared.
+		unset( $args['date_query'] );
+
 		if ( ! masteriyo_is_current_user_admin() && ! masteriyo_is_current_user_manager() ) {
 			$args['user__in'] = array( get_current_user_id() );
 		}
@@ -690,6 +693,10 @@ class UserCoursesController extends CrudController {
 
 		$user_course = masteriyo_get_user_course( $request['id'] );
 
+		if ( ! $user_course ) {
+			return $this->invalid_id_error();
+		}
+
 		if ( $user_course && absint( $user_course->get_user_id() ) !== get_current_user_id() && ! masteriyo_is_current_user_admin() && ! masteriyo_is_current_user_manager() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_read',
@@ -779,6 +786,10 @@ class UserCoursesController extends CrudController {
 
 		$user_course = masteriyo_get_user_course( (int) $request['id'] );
 
+		if ( ! $user_course ) {
+			return $this->invalid_id_error();
+		}
+
 		if ( $user_course && ! $this->permission->rest_check_user_course_permissions( 'update', $request['id'] ) ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_update',
@@ -809,6 +820,10 @@ class UserCoursesController extends CrudController {
 		}
 
 		$progress = masteriyo_get_user_course( (int) $request['id'] );
+
+		if ( ! $progress ) {
+			return $this->invalid_id_error();
+		}
 
 		if ( $progress && ! $this->permission->rest_check_user_course_permissions( 'delete', $request['id'] ) ) {
 			return new \WP_Error(
@@ -871,7 +886,7 @@ class UserCoursesController extends CrudController {
 
 		// If the current user is not administrator or manager, then the current
 		// user must be same of the request suer id.
-		if ( ( masteriyo_is_current_user_student() || masteriyo_is_current_user_instructor() ) && get_current_user_id() !== $user_id ) {
+		if ( ( masteriyo_is_current_user_student() || masteriyo_current_user_has_instructor_role() ) && get_current_user_id() !== $user_id ) {
 			throw new RestException(
 				'masteriyo_rest_access_denied_user_course',
 				esc_html__( 'User cannot access other\'s course progress.', 'learning-management-system' ),

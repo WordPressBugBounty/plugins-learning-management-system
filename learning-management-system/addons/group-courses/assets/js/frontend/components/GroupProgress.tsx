@@ -19,7 +19,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import React from 'react';
 import StatusBadge from '../../../../../../assets/js/account/common/StatusBadge';
 import { accountPageFormLabelStyles } from '../../../../../../assets/js/account/utils/general';
-import API from '../../../../../../assets/js/back-end/utils/api';
+import API, { segment } from '../../../../../../assets/js/back-end/utils/api';
 import { getSiteDate } from '../../../../../../assets/js/back-end/utils/utils';
 import { urls } from '../../constants/urls';
 import { GroupProgressSchema, MemberCourseProgress } from '../../types/group';
@@ -81,7 +81,8 @@ const lastActivity = (row: MemberCourseProgress) => {
 const GroupProgress: React.FC<Props> = ({ groupId }) => {
 	const progressQuery = useQuery<GroupProgressSchema>({
 		queryKey: ['groupProgress', groupId],
-		queryFn: () => new API(urls.groups).get(`${groupId}/progress`),
+		queryFn: () =>
+			new API(`${urls.groups}/${segment(groupId)}`).get('progress'),
 	});
 
 	return (

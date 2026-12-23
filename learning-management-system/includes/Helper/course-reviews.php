@@ -284,7 +284,7 @@ if ( ! function_exists( 'masteriyo_get_pending_course_reviews_and_lesson_comment
 
 		global $wpdb;
 
-		if ( masteriyo_is_current_user_instructor() ) {
+		if ( masteriyo_current_user_has_instructor_role() ) {
 			$course_ids = masteriyo_get_instructor_course_ids( get_current_user_id() );
 			if ( empty( $course_ids ) ) {
 				return 0;

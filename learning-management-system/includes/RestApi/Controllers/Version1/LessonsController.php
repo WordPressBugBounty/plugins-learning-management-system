@@ -298,10 +298,14 @@ class LessonsController extends PostsController {
 	 * @return \WP_Error|boolean
 	 */
 	public function bulk_update_items_permissions_check( $request ) {
-		$permission = $this->update_item_permissions_check( $request );
+		$instructor = masteriyo_get_current_instructor();
 
-		if ( true !== $permission ) {
-			return $permission;
+		if ( $instructor && ! $instructor->is_active() ) {
+			return new WP_Error(
+				'masteriyo_rest_user_not_approved',
+				__( 'Sorry, you are not approved by the manager.', 'learning-management-system' ),
+				array( 'status' => rest_authorization_required_code() )
+			);
 		}
 
 		if ( ! $this->permission->rest_check_post_permissions( $this->post_type, 'batch' ) ) {
@@ -1622,6 +1626,22 @@ class LessonsController extends PostsController {
 				array(
 					'status' => 404,
 				)
+			);
+		}
+
+		$ownership = $this->check_course_ownership( $course_id );
+
+		if ( is_wp_error( $ownership ) ) {
+			return $ownership;
+		}
+
+		$parent_id = absint( $request['parent_id'] );
+
+		if ( $parent_id && $parent_id !== $course_id && absint( get_post_meta( $parent_id, '_course_id', true ) ) !== $course_id ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->post_type}_invalid_parent",
+				__( 'The section does not belong to this course.', 'learning-management-system' ),
+				array( 'status' => 400 )
 			);
 		}
 

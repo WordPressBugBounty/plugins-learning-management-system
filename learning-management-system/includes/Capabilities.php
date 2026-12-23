@@ -19,6 +19,54 @@ class Capabilities {
 
 	public static function init() {
 		add_filter( 'map_meta_cap', array( __CLASS__, 'map_meta_cap' ), 10, 4 );
+		add_filter( 'user_has_cap', array( __CLASS__, 'revoke_unapproved_instructor_capabilities' ), 10, 4 );
+	}
+
+	/**
+	 * Withhold instructor capabilities from an instructor who is not approved.
+	 *
+	 * The instructor role is granted at registration and approval is only the
+	 * user status, so any code path that checks plain capabilities (core REST,
+	 * the media library, wp-admin) would otherwise honour a pending account.
+	 *
+	 * Withheld: the capabilities only the instructor role provides, plus
+	 * upload_files. Kept: what the student role grants (the account is still a
+	 * registered user) and whatever any of the user's other roles grants, so an
+	 * administrator, or an instructor migrated with a custom role, keeps that
+	 * role's own powers.
+	 *
+	 * @param bool[]   $allcaps All capabilities of the user.
+	 * @param string[] $caps    Required primitive capabilities.
+	 * @param array    $args    Arguments of the capability check.
+	 * @param \WP_User $user    The user.
+	 * @return bool[]
+	 */
+	public static function revoke_unapproved_instructor_capabilities( $allcaps, $caps, $args, $user ) {
+		if ( ! $user instanceof \WP_User || ! in_array( 'masteriyo_instructor', (array) $user->roles, true ) ) {
+			return $allcaps;
+		}
+
+		if ( \Masteriyo\Enums\UserStatus::ACTIVE === (int) $user->data->user_status ) {
+			return $allcaps;
+		}
+
+		$withheld = array_diff_key(
+			self::get_instructor_capabilities(),
+			self::get_student_capabilities(),
+			array( 'read' => true )
+		);
+
+		$withheld['upload_files'] = true;
+
+		foreach ( array_diff( (array) $user->roles, array( 'masteriyo_instructor' ) ) as $role_name ) {
+			$role = wp_roles()->get_role( $role_name );
+
+			if ( $role ) {
+				$withheld = array_diff_key( $withheld, array_filter( $role->capabilities ) );
+			}
+		}
+
+		return array_diff_key( $allcaps, $withheld );
 	}
 
 	/**

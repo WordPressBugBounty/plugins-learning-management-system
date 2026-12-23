@@ -27,11 +27,11 @@ use WP_User_Query;
 class WebhooksController extends PostsController {
 	/**
 	 * Webhook events that grant an instructor account and require the site-wide admin token.
-	 * Non-privileged events such as masteriyo_create_student stay available to instructor tokens.
+	 * User-creating events are not course-scoped, so they are admin-token only.
 	 *
 	 * @var string[]
 	 */
-	const ADMIN_ONLY_WEBHOOK_EVENTS = array( 'masteriyo_create_instructor' );
+	const ADMIN_ONLY_WEBHOOK_EVENTS = array( 'masteriyo_create_instructor', 'masteriyo_create_student' );
 
 	/**
 	 * Endpoint namespace.
@@ -278,7 +278,7 @@ class WebhooksController extends PostsController {
 	 *
 	 */
 	public function get_webhook_settings_permission_check( \WP_REST_Request $request ) {
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() || masteriyo_is_current_user_instructor() ) {
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() || ( masteriyo_is_current_user_instructor() && masteriyo_is_instructor_active() ) ) {
 			return true;
 		}
 
@@ -359,7 +359,7 @@ class WebhooksController extends PostsController {
 			return true;
 		}
 
-		if ( get_current_user_id() === (int) $post->post_author ) {
+		if ( masteriyo_is_current_user_author_of( $post->post_author ) ) {
 			return true;
 		}
 
@@ -390,7 +390,7 @@ class WebhooksController extends PostsController {
 	public function masteriyo_webhook_action_permission_callback( \WP_REST_Request $request ) {
 		$provided_token = $request->get_header( 'X-WP-Webhook-Token' );
 
-		if ( ! isset( $_SERVER['CONTENT_TYPE'] ) || false === strpos( $_SERVER['CONTENT_TYPE'], 'application/json' ) ) {
+		if ( ! $request->is_json_content_type() ) {
 			masteriyo_get_logger()->info(
 				'Unsupported payload type format, only JSON is supported.',
 				array( 'source' => 'webhook-action' )
@@ -398,10 +398,9 @@ class WebhooksController extends PostsController {
 			return new \WP_Error( 'masteriyo_rest_unsupported_payload_type', 'Unsupported payload type format, only JSON is supported.', array( 'status' => rest_authorization_required_code() ) );
 		}
 
-		$raw_body = $request->get_body();
-		$data     = json_decode( $raw_body, true );
+		$data = json_decode( $request->get_body(), true );
 
-		if ( null === $data ) {
+		if ( ! is_array( $data ) ) {
 			masteriyo_get_logger()->info( 'Invalid JSON received.', array( 'source' => 'webhook-action' ) );
 			return new \WP_Error( 'masteriyo_rest_invalid_json', 'Invalid JSON payload.', array( 'status' => rest_authorization_required_code() ) );
 		}
@@ -443,59 +442,77 @@ class WebhooksController extends PostsController {
 				'number'     => 1,
 			)
 		);
-		$instructors = $user_query->get_results();
+		// An instructor who is not approved (active) must not be able to use a token.
+		$instructors = array_filter(
+			$user_query->get_results(),
+			function ( $instructor ) {
+				$user = masteriyo_get_user( $instructor->ID );
+
+				return ! is_wp_error( $user ) && $user->is_active();
+			}
+		);
 
 		if ( ! empty( $instructors ) ) {
-			// Instructor-scoped tokens may only run non-privileged, course-scoped actions; events that grant an instructor account stay admin-only.
-			if ( in_array( isset( $data['event'] ) ? $data['event'] : '', self::ADMIN_ONLY_WEBHOOK_EVENTS, true ) ) {
-				masteriyo_get_logger()->error( 'Instructor token attempted a privileged webhook event.', array( 'source' => 'webhook-action' ) );
-				return new \WP_Error(
-					'masteriyo_rest_user_not_approved',
-					__( 'Sorry, you are not allowed to perform this action.', 'learning-management-system' ),
-					array(
-						'status' => rest_authorization_required_code(),
-					)
-				);
-			}
+			return $this->check_instructor_token_permission( $instructors, $data );
+		}
 
-			$course_id = $request->get_param( 'course_id' );
-			if ( empty( $course_id ) ) {
-				return false;
-			}
+		return false;
+	}
 
-			$course = masteriyo_get_course( absint( $course_id ) );
-			if ( ! $course ) {
-				return false;
-			}
-
-			foreach ( $instructors as $instructor ) {
-				if ( $instructor->ID === $course->get_author_id() ) {
-					return true;
-				}
-
-				$additional_author_ids = (array) $course->get_meta( '_additional_authors', false );
-				$additional_author_ids = array_unique( array_values( $additional_author_ids ) );
-
-				if ( in_array( $instructor->ID, $additional_author_ids, true ) ) {
-					return true;
-				}
-			}
-
-			masteriyo_get_logger()->error( 'Unauthorized access attempted.', array( 'source' => 'webhook-action' ) );
-
+	/**
+	 * Check that the owner of an instructor token may run the event on the course in the payload.
+	 *
+	 * @param non-empty-array<int, \WP_User>           $instructors Active instructors who own the token.
+	 * @param array{event?: mixed, course_id?: mixed} $data        Decoded request body.
+	 *
+	 * @return bool|WP_Error True if authorized, false or WP_Error otherwise.
+	 */
+	protected function check_instructor_token_permission( array $instructors, array $data ) {
+		// Instructor-scoped tokens may only run non-privileged, course-scoped actions; events that grant an instructor account stay admin-only.
+		if ( in_array( isset( $data['event'] ) ? $data['event'] : '', self::ADMIN_ONLY_WEBHOOK_EVENTS, true ) ) {
+			masteriyo_get_logger()->error( 'Instructor token attempted a privileged webhook event.', array( 'source' => 'webhook-action' ) );
 			return new \WP_Error(
 				'masteriyo_rest_user_not_approved',
-				__( 'Sorry, you are not approved to make changes in this course.', 'learning-management-system' ),
+				__( 'Sorry, you are not allowed to perform this action.', 'learning-management-system' ),
 				array(
 					'status' => rest_authorization_required_code(),
 				)
 			);
 		}
 
-		return false;
+		// The event acts on the body, so a course_id from the query string must not be authorized.
+		$course_id = absint( $data['course_id'] ?? 0 );
+		if ( ! $course_id ) {
+			return false;
+		}
+
+		$course = masteriyo_get_course( $course_id );
+		if ( ! $course ) {
+			return false;
+		}
+
+		foreach ( $instructors as $instructor ) {
+			if ( $instructor->ID === $course->get_author_id() ) {
+				return true;
+			}
+
+			$additional_author_ids = array_map( 'absint', (array) $course->get_meta( '_additional_authors', false ) );
+
+			if ( in_array( $instructor->ID, $additional_author_ids, true ) ) {
+				return true;
+			}
+		}
+
+		masteriyo_get_logger()->error( 'Unauthorized access attempted.', array( 'source' => 'webhook-action' ) );
+
+		return new \WP_Error(
+			'masteriyo_rest_user_not_approved',
+			__( 'Sorry, you are not approved to make changes in this course.', 'learning-management-system' ),
+			array(
+				'status' => rest_authorization_required_code(),
+			)
+		);
 	}
-
-
 
 	/**
 	 * Process action for webhook.
@@ -503,10 +520,10 @@ class WebhooksController extends PostsController {
 	 * @since 2.19.0
 	 *
 	 * @param WP_REST_Request $request The incoming request object.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function masteriyo_process_webhook( $request ) {
-		if ( ! isset( $_SERVER['CONTENT_TYPE'] ) || strpos( $_SERVER['CONTENT_TYPE'], 'application/json' ) === false ) {
+		if ( ! $request->is_json_content_type() ) {
 			masteriyo_get_logger()->error(
 				'Invalid content type. Only JSON is supported.',
 				array( 'source' => 'webhook-action' )
@@ -564,6 +581,18 @@ class WebhooksController extends PostsController {
 				rest_authorization_required_code()
 			);
 		}
+
+		return $this->run_webhook_event( $data );
+	}
+
+	/**
+	 * Run the action of a webhook event.
+	 *
+	 * @param array{event: string, course_id?: mixed, user_id?: mixed, lesson_id?: mixed, email?: mixed, username?: mixed, user_name?: mixed, firstname?: mixed, lastname?: mixed} $data Decoded request body.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	protected function run_webhook_event( array $data ) {
 		switch ( $data['event'] ) {
 			case 'masteriyo_user_enrolled_to_course':
 				return $this->masteriyo_user_enrollment( $data );
@@ -820,6 +849,11 @@ class WebhooksController extends PostsController {
 			return $objects;
 		}
 		list( $lesson, $user, $course ) = $objects;
+
+		// Only the course is authorized, so the lesson must be part of it.
+		if ( $lesson->get_course_id() !== $course->get_id() ) {
+			return $this->error_response( __( 'This item does not belong to that course.', 'learning-management-system' ), 400 );
+		}
 
 		$user_course = masteriyo_get_user_course_by_user_and_course( $user_id, $course_id );
 		if ( ! $user_course ) {
@@ -1140,10 +1174,10 @@ class WebhooksController extends PostsController {
 			$store = masteriyo( 'user.store' );
 			$user->set_id( $user_info->ID );
 			$store->read( $user );
-			if ( ! $user->has_role( $role ) ) {
-				$user->add_role( $role );
-				$user->save();
-			}
+
+			// A creating event never changes an existing account, whatever token it
+			// carries: granting a role to a known e-mail would make it a way to
+			// promote any user (for example to instructor).
 			$user_data = $user->get_data();
 			unset( $user_data['password'] );
 
@@ -1165,15 +1199,13 @@ class WebhooksController extends PostsController {
 				masteriyo_create_new_user_username( $data['user_name'] ?? $data['email'] ),
 				'',
 				$role,
-				array_merge(
-					array(
-						'first_name'   => $data['firstname'] ?? '',
-						'last_name'    => $data['lastname'] ?? '',
-						'display_name' => ( ! empty( $data['firstname'] ) && ! empty( $data['lastname'] ) )
-								? $data['firstname'] . ' ' . $data['lastname']
-								: ( $data['user_name'] ?? '' ),
-					),
-					$data
+				// Only profile fields: the request body must never reach the model's setters (e.g. id, object_read).
+				array(
+					'first_name'   => $data['firstname'] ?? '',
+					'last_name'    => $data['lastname'] ?? '',
+					'display_name' => ( ! empty( $data['firstname'] ) && ! empty( $data['lastname'] ) )
+							? $data['firstname'] . ' ' . $data['lastname']
+							: ( $data['user_name'] ?? '' ),
 				)
 			);
 
@@ -1384,6 +1416,18 @@ class WebhooksController extends PostsController {
 		 * @param Masteriyo\RestApi\Controllers\Version1\WebhooksController $controller REST webhooks controller object.
 		 */
 		return apply_filters( "masteriyo_rest_response_{$this->object_type}_data", WebhookResource::to_array( $webhook ), $webhook, $context, $this );
+	}
+
+	/**
+	 * Check if a given request has access to read items.
+	 *
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return boolean|\WP_Error
+	 */
+	public function get_items_permissions_check( $request ) {
+		$approval = $this->check_own_items_list_approval();
+
+		return is_wp_error( $approval ) ? $approval : parent::get_items_permissions_check( $request );
 	}
 
 	/**

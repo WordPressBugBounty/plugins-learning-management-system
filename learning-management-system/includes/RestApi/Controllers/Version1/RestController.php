@@ -165,6 +165,16 @@ abstract class RestController extends \WP_REST_Controller {
 	}
 
 	/**
+	 * The answer for a route whose item does not exist.
+	 *
+	 * @param string $code Error code.
+	 * @return \WP_Error
+	 */
+	protected function invalid_id_error( $code = 'masteriyo_rest_invalid_id' ) {
+		return new \WP_Error( $code, __( 'Invalid ID.', 'learning-management-system' ), array( 'status' => 404 ) );
+	}
+
+	/**
 	 * Get normalized rest base.
 	 *
 	 * @since 1.0.0

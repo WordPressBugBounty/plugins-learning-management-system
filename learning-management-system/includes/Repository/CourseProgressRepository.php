@@ -176,7 +176,7 @@ class CourseProgressRepository extends AbstractRepository implements RepositoryI
 
 		$course_progress_data_keys = array(
 			'user_id',
-			'item_id',
+			'course_id',
 			'status',
 			'created_at',
 			'modified_at',

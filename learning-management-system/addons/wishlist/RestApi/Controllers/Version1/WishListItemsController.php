@@ -159,7 +159,7 @@ class WishListItemsController extends PostsController {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'clone_item' ),
-					'permission_callback' => array( $this, 'create_item_permissions_check' ),
+					'permission_callback' => array( $this, 'clone_item_permissions_check' ),
 				),
 			)
 		);
@@ -703,5 +703,23 @@ class WishListItemsController extends PostsController {
 		$terms = 'difficulty' === $taxonomy ? array_shift( $terms ) : $terms;
 
 		return $terms;
+	}
+
+	/**
+	 * Check if a given request has access to clone a wishlist item.
+	 *
+	 * Only the item's author, an admin or a manager may copy it.
+	 *
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return \WP_Error|boolean
+	 */
+	public function clone_item_permissions_check( $request ) {
+		$source = get_post( absint( $request['id'] ) );
+
+		if ( ! $source || $this->post_type !== $source->post_type ) {
+			return $this->invalid_id_error( "masteriyo_rest_{$this->post_type}_invalid_id" );
+		}
+
+		return $this->update_item_permissions_check( $request );
 	}
 }

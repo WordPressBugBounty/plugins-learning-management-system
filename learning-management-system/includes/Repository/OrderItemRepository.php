@@ -316,14 +316,27 @@ class OrderItemRepository extends AbstractRepository {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param OrderItem $item Order item object.
+	 * @param \Masteriyo\Models\Order\OrderItem $item Order item object.
 	 *
-	 * @return
+	 * @return \Masteriyo\Models\Order\OrderItem
 	 */
 	public function get_order_item_meta( $item ) {
+		// Only the item's declared extra data is hydrated from meta. Any other stored
+		// key is plain meta, and must never become a call to set_<key>(): a manager can
+		// store a `meta_data` key such as `ID` or `order_id`, and PHP method names are
+		// case-insensitive, so that would reach set_id() or set_order_id() on read.
+		$hydratable_keys = array_diff(
+			$item->get_extra_data_keys(),
+			array( 'id', 'order_id', 'object_read' )
+		);
+
 		$meta_values = $this->read_meta( $item );
 
 		foreach ( $meta_values  as $meta_value ) {
+			if ( ! in_array( $meta_value->key, $hydratable_keys, true ) ) {
+				continue;
+			}
+
 			$function = "set_{$meta_value->key}";
 
 			if ( is_callable( array( $item, $function ) ) ) {

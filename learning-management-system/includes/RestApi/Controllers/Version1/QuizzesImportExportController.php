@@ -347,6 +347,22 @@ class QuizzesImportExportController extends RestController {
 			return $validation_error;
 		}
 
+		if ( absint( get_post_meta( $section_id, '_course_id', true ) ) !== $course_id ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_section_id',
+				__( 'The section does not belong to this course.', 'learning-management-system' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! current_user_can( 'edit_others_courses' ) && ! masteriyo_is_current_user_post_author( $course_id ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_cannot_import',
+				__( 'Sorry, you are not allowed to import into this course.', 'learning-management-system' ),
+				array( 'status' => rest_authorization_required_code() )
+			);
+		}
+
 		$file = $this->get_import_file( $request->get_file_params() );
 
 		if ( is_wp_error( $file ) ) {

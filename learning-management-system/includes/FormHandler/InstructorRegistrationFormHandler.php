@@ -160,7 +160,9 @@ class InstructorRegistrationFormHandler {
 		}
 
 		$user->set_password( '' ); // Prevent sending password reset email, while updating the same user.
-		if ( ! masteriyo_is_email_verification_enabled() ) {
+		// An instructor needs the owner's approval, so only a pending e-mail verification (SPAM) keeps its own status.
+		// A generated password skips that verification, which left the account ACTIVE.
+		if ( UserStatus::SPAM !== $user->get_status() ) {
 			$user->set_status( UserStatus::INACTIVE );
 		}
 		$user->save();

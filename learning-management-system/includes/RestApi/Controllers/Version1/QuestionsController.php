@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Masteriyo\Enums\CourseAccessMode;
 use Masteriyo\Enums\PostStatus;
+use Masteriyo\PostType\PostType;
 use Masteriyo\Helper\Permission;
 use Masteriyo\Enums\QuestionType;
 use Masteriyo\Models\Question\Question;
@@ -731,7 +732,7 @@ class QuestionsController extends PostsController {
 			$exclude_questions    = masteriyo_get_all_question_ids_by_quiz( absint( $request['selected_quiz_id'] ) );
 			$args['post__not_in'] = $exclude_questions;
 
-			if ( masteriyo_is_current_user_instructor() && ! masteriyo_is_current_user_admin() ) {
+			if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_current_user_admin() ) {
 				$args['author__in'] = array( get_current_user_id() );
 			}
 		}
@@ -1073,6 +1074,66 @@ class QuestionsController extends PostsController {
 	}
 
 	/**
+	 * Check that the course and quiz a question request names exist.
+	 *
+	 * Zero means none: question-bank questions have no course and no quiz.
+	 *
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return true|\WP_Error
+	 */
+	protected function check_question_parents( $request ) {
+		$course_error = $this->missing_question_course_error( $request['course_id'] );
+
+		if ( $course_error ) {
+			return $course_error;
+		}
+
+		$quiz_error = $this->missing_question_quiz_error( $request['parent_id'] );
+
+		if ( $quiz_error ) {
+			return $quiz_error;
+		}
+
+		return true;
+	}
+
+	/**
+	 * A 404 error when a course ID names no course. Zero or empty means none.
+	 *
+	 * @param mixed $course_id Course ID from a request.
+	 * @return \WP_Error|null
+	 */
+	private function missing_question_course_error( $course_id ) {
+		if ( ! empty( $course_id ) && is_null( masteriyo_get_course( absint( $course_id ) ) ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->post_type}_invalid_id",
+				__( 'Invalid course ID', 'learning-management-system' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * A 404 error when a quiz ID names no quiz. Zero or empty means none.
+	 *
+	 * @param mixed $quiz_id Quiz ID from a request.
+	 * @return \WP_Error|null
+	 */
+	private function missing_question_quiz_error( $quiz_id ) {
+		if ( ! empty( $quiz_id ) && is_null( masteriyo_get_quiz( absint( $quiz_id ) ) ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->post_type}_invalid_id",
+				__( 'Invalid quiz ID', 'learning-management-system' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		return null;
+	}
+
+	/**
 	 * Check if a given request has access to create an item.
 	 *
 	 * @since 1.0.0
@@ -1086,6 +1147,12 @@ class QuestionsController extends PostsController {
 				'masteriyo_null_permission',
 				__( 'Sorry, the permission object for this resource is null.', 'learning-management-system' )
 			);
+		}
+
+		$parents_check = $this->check_question_parents( $request );
+
+		if ( is_wp_error( $parents_check ) ) {
+			return $parents_check;
 		}
 
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
@@ -1115,6 +1182,32 @@ class QuestionsController extends PostsController {
 			);
 		}
 
+		$ownership = $this->check_course_ownership( $course_id );
+
+		if ( is_wp_error( $ownership ) ) {
+			return $ownership;
+		}
+
+		// A question created under a quiz belongs to that quiz's course, which may
+		// differ from the course_id sent (question-bank duplicates), so check it too.
+		$parent_id = absint( $request['parent_id'] );
+
+		if ( $parent_id ) {
+			if ( PostType::QUIZ !== get_post_type( $parent_id ) ) {
+				return new \WP_Error(
+					"masteriyo_rest_{$this->post_type}_invalid_parent",
+					__( 'Invalid quiz ID.', 'learning-management-system' ),
+					array( 'status' => 400 )
+				);
+			}
+
+			$ownership = $this->check_course_ownership( absint( get_post_meta( $parent_id, '_course_id', true ) ) );
+
+			if ( is_wp_error( $ownership ) ) {
+				return $ownership;
+			}
+		}
+
 		return true;
 	}
 
@@ -1134,10 +1227,6 @@ class QuestionsController extends PostsController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		$id       = absint( $request['id'] );
 		$question = masteriyo_get_question( $id );
 
@@ -1149,6 +1238,16 @@ class QuestionsController extends PostsController {
 					'status' => 404,
 				)
 			);
+		}
+
+		$quiz_error = $this->missing_question_quiz_error( $request['quiz_id'] );
+
+		if ( $quiz_error ) {
+			return $quiz_error;
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		if ( ! $this->permission->rest_check_post_permissions( $this->post_type, 'delete', $id ) ) {
@@ -1180,10 +1279,6 @@ class QuestionsController extends PostsController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		$id       = absint( $request['id'] );
 		$question = masteriyo_get_question( $id );
 
@@ -1195,6 +1290,16 @@ class QuestionsController extends PostsController {
 					'status' => 404,
 				)
 			);
+		}
+
+		$parents_check = $this->check_question_parents( $request );
+
+		if ( is_wp_error( $parents_check ) ) {
+			return $parents_check;
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		if ( ! $this->permission->rest_check_post_permissions( $this->post_type, 'update', $id ) ) {
@@ -1363,6 +1468,31 @@ class QuestionsController extends PostsController {
 			);
 		}
 
+		$quiz_id = absint( $request['quiz_id'] );
+		$quiz    = masteriyo_get_quiz( $quiz_id );
+
+		if ( is_null( $quiz ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->post_type}_invalid_id",
+				__( 'Invalid quiz ID', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		foreach ( array_map( 'absint', (array) $request['ids'] ) as $question_id ) {
+			if ( is_null( masteriyo_get_question( $question_id ) ) ) {
+				return new \WP_Error(
+					"masteriyo_rest_{$this->post_type}_invalid_id",
+					__( 'Invalid ID.', 'learning-management-system' ),
+					array(
+						'status' => 404,
+					)
+				);
+			}
+		}
+
 		$instructor = masteriyo_get_current_instructor();
 		if ( $instructor && ! $instructor->is_active() ) {
 			return new \WP_Error(
@@ -1376,19 +1506,6 @@ class QuestionsController extends PostsController {
 
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
 			return true;
-		}
-
-		$quiz_id = absint( $request['quiz_id'] );
-		$quiz    = masteriyo_get_quiz( $quiz_id );
-
-		if ( is_null( $quiz ) ) {
-			return new \WP_Error(
-				'masteriyo_rest_{$this->post_type}_invalid_id',
-				__( 'Invalid quiz ID', 'learning-management-system' ),
-				array(
-					'status' => rest_authorization_required_code(),
-				)
-			);
 		}
 
 		if ( ! $this->permission->rest_check_post_permissions( $quiz->get_post_type(), 'update', $quiz_id ) ) {
@@ -1414,19 +1531,6 @@ class QuestionsController extends PostsController {
 		}
 
 		foreach ( $question_ids as $question_id ) {
-
-			$question = masteriyo_get_question( $question_id );
-
-			if ( is_null( $question ) ) {
-				return new \WP_Error(
-					"masteriyo_rest_{$this->post_type}_invalid_id",
-					__( 'Invalid ID.', 'learning-management-system' ),
-					array(
-						'status' => 404,
-					)
-				);
-			}
-
 			if ( ! $this->permission->rest_check_post_permissions( $this->post_type, 'update', $question_id ) ) {
 				return new \WP_Error(
 					'masteriyo_rest_cannot_update',

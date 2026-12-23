@@ -213,6 +213,10 @@ abstract class CommentsController extends CrudController {
 
 		$comment = get_comment( (int) $request['id'] );
 
+		if ( ! $comment ) {
+			return $this->invalid_id_error();
+		}
+
 		if ( $comment && ! $this->permission->rest_check_comment_permissions( 'read', $request['id'] ) ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_read',
@@ -300,6 +304,10 @@ abstract class CommentsController extends CrudController {
 
 		$comment = get_comment( (int) $request['id'] );
 
+		if ( ! $comment ) {
+			return $this->invalid_id_error();
+		}
+
 		if ( $comment && ! $this->permission->rest_check_comment_permissions( 'delete', $comment->ID ) ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_delete',
@@ -330,6 +338,10 @@ abstract class CommentsController extends CrudController {
 		}
 
 		$post = get_comment( (int) $request['id'] );
+
+		if ( ! $post ) {
+			return $this->invalid_id_error();
+		}
 
 		if ( $post && ! $this->permission->rest_check_comment_permissions( 'edit', $post->ID ) ) {
 			return new \WP_Error(

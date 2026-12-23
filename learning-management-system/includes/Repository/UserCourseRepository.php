@@ -552,11 +552,11 @@ class UserCourseRepository extends AbstractRepository implements RepositoryInter
 	protected function parse_date_query( $query_vars ) {
 		global $wpdb;
 
-		if ( empty( $query_vars['date_query'] ) ) {
+		if ( empty( $query_vars['date_query'] ) || ! is_array( $query_vars['date_query'] ) ) {
 			return '';
 		}
 
-		$date_query_arr = $query_vars['date_query'];
+		$date_query_arr = $this->sanitize_date_query_relations( $query_vars['date_query'] );
 		$column         = $query_vars['date_query']['column'] ?? 'date_start';
 		$column         = "{$wpdb->prefix}masteriyo_user_items.{$column}";
 
@@ -566,5 +566,25 @@ class UserCourseRepository extends AbstractRepository implements RepositoryInter
 		$sql        = $date_query->get_sql();
 
 		return $sql;
+	}
+
+	/**
+	 * Force every relation in a date query, at any depth, to AND or OR.
+	 *
+	 * WP_Date_Query leaves groups nested under time keys unsanitized.
+	 *
+	 * @param array<int|string, mixed> $query Date query.
+	 * @return array<int|string, mixed>
+	 */
+	private function sanitize_date_query_relations( array $query ): array {
+		foreach ( $query as $key => $value ) {
+			if ( 'relation' === $key ) {
+				$query[ $key ] = is_string( $value ) && 'OR' === strtoupper( $value ) ? 'OR' : 'AND';
+			} elseif ( is_array( $value ) ) {
+				$query[ $key ] = $this->sanitize_date_query_relations( $value );
+			}
+		}
+
+		return $query;
 	}
 }

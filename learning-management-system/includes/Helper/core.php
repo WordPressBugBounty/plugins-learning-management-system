@@ -2678,7 +2678,14 @@ if ( ! function_exists( 'masteriyo_create_new_user' ) ) {
 
 		/** @var \Masteriyo\Models\User $user */
 		$user = masteriyo( 'user' );
-		$user->set_props( (array) $args );
+
+		// A new user is never an existing one: keep caller data from pointing the model at another account.
+		$user->set_props( array_diff_key( (array) $args, array_flip( array( 'id', 'object_read' ) ) ) );
+
+		if ( $user->get_id() ) {
+			return new \WP_Error( 'registration-failure', __( 'Registration failed.', 'learning-management-system' ) );
+		}
+
 		$user->set_username( $username );
 		$user->set_password( $password );
 		$user->set_email( $email );
@@ -5029,10 +5036,11 @@ function masteriyo_get_current_user_id() {
  *
  * @since 1.3.0
  *
- * @return Masteriyo\Models\Instructor
+ * @return Masteriyo\Models\Instructor|null
  */
 function masteriyo_get_current_instructor() {
-	if ( is_user_logged_in() && masteriyo_is_current_user_instructor() ) {
+	// Callers need the account itself to distinguish pending instructors from other roles.
+	if ( is_user_logged_in() && masteriyo_current_user_has_instructor_role() ) {
 		$instructor = masteriyo( 'instructor' );
 		$instructor->set_id( get_current_user_id() );
 		$store = masteriyo( 'user.store' );
@@ -6456,15 +6464,8 @@ if ( ! function_exists( 'masteriyo_get_instructor_user_ids' ) ) {
 			return array();
 		}
 
-		$args = array(
-			'post_type'      => PostType::COURSE,
-			'post_status'    => PostStatus::PUBLISH,
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'author'         => $instructor_id,
-		);
-
-		$course_ids = get_posts( $args );
+		// Covers courses the instructor authored and courses that list them as an additional author.
+		$course_ids = masteriyo_get_instructor_course_ids( $instructor_id );
 
 		if ( empty( $course_ids ) ) {
 			return array();
@@ -7538,7 +7539,7 @@ if ( ! function_exists( 'masteriyo_is_instructor_or_additional_instructor' ) ) {
 		if ( ! $course_id ) {
 			return false;
 		}
-		if ( is_user_logged_in() === false ) {
+		if ( is_user_logged_in() === false || masteriyo_is_current_user_unapproved_instructor() ) {
 			return false;
 		}
 
@@ -7600,7 +7601,7 @@ if ( ! function_exists( 'masteriyo_can_access_lesson_download_materials' ) ) {
 		$user_id = get_current_user_id();
 
 		// Course author always has access.
-		if ( $user_id && absint( $course->get_author_id() ) === $user_id ) {
+		if ( masteriyo_is_current_user_author_of( $course->get_author_id() ) ) {
 			return true;
 		}
 
@@ -7693,5 +7694,108 @@ if ( ! function_exists( 'masteriyo_get_plugin_name' ) ) {
 		 * @param string $name The product name.
 		 */
 		return (string) apply_filters( 'masteriyo_plugin_name_label', __( 'Masteriyo', 'learning-management-system' ) );
+	}
+}
+
+if ( ! function_exists( 'masteriyo_detach_foreign_import_references' ) ) {
+	/**
+	 * Detach imported posts from courses and parents the current user may not edit.
+	 *
+	 * An import file keeps `post_parent` and `_course_id` values that name posts which
+	 * already exist on the site. Once the file's own IDs are remapped, any reference
+	 * left over that points at another author's course content is removed.
+	 *
+	 * @param int[] $new_post_ids IDs of the posts the import created.
+	 *
+	 * @return void
+	 */
+	function masteriyo_detach_foreign_import_references( $new_post_ids ) {
+		$new_post_ids = array_map( 'absint', (array) $new_post_ids );
+
+		if ( current_user_can( 'edit_others_courses' ) ) {
+			return;
+		}
+
+		$is_allowed = function ( $target_id ) use ( $new_post_ids ) {
+			$target_id = absint( $target_id );
+
+			if ( ! $target_id || in_array( $target_id, $new_post_ids, true ) || ! get_post( $target_id ) ) {
+				return true;
+			}
+
+			$course_id = PostType::COURSE === get_post_type( $target_id ) ? $target_id : absint( get_post_meta( $target_id, '_course_id', true ) );
+
+			return masteriyo_is_current_user_post_author( $target_id ) || ( $course_id && masteriyo_is_current_user_post_author( $course_id ) );
+		};
+
+		foreach ( $new_post_ids as $post_id ) {
+			$post = get_post( $post_id );
+
+			if ( ! $post ) {
+				continue;
+			}
+
+			if ( ! $is_allowed( $post->post_parent ) ) {
+				wp_update_post(
+					array(
+						'ID'          => $post_id,
+						'post_parent' => 0,
+					)
+				);
+			}
+
+			if ( ! $is_allowed( get_post_meta( $post_id, '_course_id', true ) ) ) {
+				delete_post_meta( $post_id, '_course_id' );
+			}
+		}
+	}
+}
+
+if ( ! function_exists( 'masteriyo_is_any_meta_key_in' ) ) {
+	/**
+	 * Return true if the database reads any of the keys as one of the target meta keys.
+	 *
+	 * The meta_key column's collation can ignore case, accents and trailing
+	 * spaces, and it differs between sites, so the database compares the keys.
+	 * When it cannot, the keys count as a match.
+	 *
+	 * shortcut: uses the postmeta collation for every object type; pass the table if a site's meta tables differ.
+	 *
+	 * @param string[] $keys    Meta keys to test.
+	 * @param string[] $targets Meta keys to look for.
+	 * @param bool     $unslash Whether to unslash the keys first, as WordPress does when it inserts meta.
+	 *
+	 * @return bool
+	 */
+	function masteriyo_is_any_meta_key_in( array $keys, array $targets, $unslash = true ) {
+		global $wpdb;
+
+		$keys    = array_values( array_map( 'strval', $unslash ? wp_unslash( $keys ) : $keys ) );
+		$targets = array_values( $targets );
+
+		if ( ! $keys || ! $targets ) {
+			return false;
+		}
+
+		$column    = $wpdb->get_row( "SHOW FULL COLUMNS FROM {$wpdb->postmeta} LIKE 'meta_key'" );
+		$collation = $column && is_string( $column->Collation ) ? $column->Collation : '';
+
+		if ( ! preg_match( '/^[A-Za-z0-9]+_[A-Za-z0-9_]+$/', $collation ) ) {
+			return true;
+		}
+
+		// Convert to the column's charset first, as storing the key would.
+		$charset = strtok( $collation, '_' );
+		$value   = "CONVERT(%s USING {$charset}) COLLATE {$collation}";
+		$compare = $value . ' IN (' . implode( ', ', array_fill( 0, count( $targets ), $value ) ) . ')';
+		$sql     = 'SELECT ' . implode( ' OR ', array_fill( 0, count( $keys ), $compare ) );
+		$values  = array();
+
+		foreach ( $keys as $key ) {
+			$values = array_merge( $values, array( $key ), $targets );
+		}
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The charset and collation are checked above.
+		return '0' !== $wpdb->get_var( $wpdb->prepare( $sql, $values ) );
 	}
 }

@@ -12,6 +12,7 @@ namespace Masteriyo\Repository;
 defined( 'ABSPATH' ) || exit;
 
 
+use Masteriyo\Helper\RestAuth;
 use Masteriyo\Models\User;
 use Masteriyo\Database\Model;
 use Masteriyo\ModelException;
@@ -514,5 +515,25 @@ class UserRepository extends AbstractRepository implements RepositoryInterface {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Keeps API key records out of every generic user serialization.
+	 *
+	 * They are stored as usermeta, so they sit in the user's meta bag next to ordinary rows and
+	 * would reach the admin script data and webhook payloads. The key-management endpoints
+	 * read them directly, not through the bag.
+	 *
+	 * @param object $meta Meta object to check if it should be excluded or not.
+	 * @return bool
+	 */
+	protected function exclude_internal_meta_keys( $meta ) {
+		$key = isset( $meta->key ) ? $meta->key : ( isset( $meta->meta_key ) ? $meta->meta_key : '' );
+
+		if ( RestAuth::KEYS_USER_META_KEY === $key ) {
+			return false;
+		}
+
+		return parent::exclude_internal_meta_keys( $meta );
 	}
 }

@@ -482,6 +482,7 @@ class LessonReviewsController extends CourseReviewsController {
 			} else {
 				$id = is_a( $object, '\WP_Comment' ) ? $object->comment_ID : $object->get_id();
 			}
+			/** @var \Masteriyo\Models\LessonReview $lesson_review */
 			$lesson_review = masteriyo( 'lesson_review' );
 			$lesson_review->set_id( $id );
 			$lesson_review_repo = masteriyo( 'lesson_review.store' );
@@ -490,7 +491,32 @@ class LessonReviewsController extends CourseReviewsController {
 			return false;
 		}
 
+		// An ID of any other comment is not a lesson review.
+		if ( $this->comment_type !== $lesson_review->get_type( 'edit' ) ) {
+			return false;
+		}
+
 		return $lesson_review;
+	}
+
+	/**
+	 * The ID of the course a review belongs to, through its lesson.
+	 *
+	 * @param \Masteriyo\Models\LessonReview $review Lesson review.
+	 * @return int
+	 */
+	protected function get_review_course_id( $review ) {
+		return absint( get_post_meta( absint( $review->get_lesson_id( 'edit' ) ), '_course_id', true ) );
+	}
+
+	/**
+	 * The ID of the lesson a review is about.
+	 *
+	 * @param \Masteriyo\Models\LessonReview $review Lesson review.
+	 * @return int
+	 */
+	protected function get_review_target_id( $review ) {
+		return absint( $review->get_lesson_id( 'edit' ) );
 	}
 
 	/**
@@ -596,20 +622,21 @@ class LessonReviewsController extends CourseReviewsController {
 	 * @return array
 	 */
 	protected function get_lesson_review_data( $lesson_review, $context = 'view' ) {
-		$author = masteriyo_get_user( $lesson_review->get_author_id( $context ) );
+		$author                = masteriyo_get_user( $lesson_review->get_author_id( $context ) );
+		$can_view_contact_info = $this->can_view_review_contact_info( $lesson_review );
 
 		$data = array(
 			'id'                => $lesson_review->get_id(),
 			'author_id'         => $lesson_review->get_author_id( $context ),
 			'author_name'       => $lesson_review->get_author_name( $context ),
-			'author_email'      => $lesson_review->get_author_email( $context ),
+			'author_email'      => $can_view_contact_info ? $lesson_review->get_author_email( $context ) : '',
 			'author_url'        => $lesson_review->get_author_url( $context ),
 			'author_avatar_url' => is_wp_error( $author ) ? '' : $author->profile_image_url(),
-			'ip_address'        => $lesson_review->get_ip_address( $context ),
+			'ip_address'        => $can_view_contact_info ? $lesson_review->get_ip_address( $context ) : '',
 			'date_created'      => masteriyo_rest_prepare_date_response( $lesson_review->get_date_created( $context ) ),
 			'description'       => $lesson_review->get_content( $context ),
 			'status'            => $lesson_review->get_status( $context ),
-			'agent'             => $lesson_review->get_agent( $context ),
+			'agent'             => $can_view_contact_info ? $lesson_review->get_agent( $context ) : '',
 			'type'              => $lesson_review->get_type( $context ),
 			'parent'            => $lesson_review->get_parent( $context ),
 			'lesson'            => null,
@@ -1008,7 +1035,16 @@ class LessonReviewsController extends CourseReviewsController {
 			);
 		}
 
-		if ( ! $this->permission->rest_check_lesson_reviews_permissions( 'read' ) ) {
+		$course_id = $lesson->get_course_id();
+		$can_read  = $this->permission->rest_check_lesson_reviews_permissions( 'read' )
+			&& (
+				masteriyo_is_current_user_admin()
+				|| masteriyo_is_current_user_manager()
+				|| ( $course_id > 0 && masteriyo_is_current_user_post_author( $course_id ) )
+				|| $this->current_user_has_active_enrolment( $course_id )
+			);
+
+		if ( ! $can_read ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_read',
 				__( 'Sorry, you cannot list resources.', 'learning-management-system' ),
@@ -1047,7 +1083,7 @@ class LessonReviewsController extends CourseReviewsController {
 			);
 		}
 
-		return true;
+		return $this->check_review_read_access( $request );
 	}
 
 	/**
@@ -1076,6 +1112,12 @@ class LessonReviewsController extends CourseReviewsController {
 					'status' => 404,
 				)
 			);
+		}
+
+		$parent_check = $this->check_review_parent( isset( $request['parent'] ) ? $request['parent'] : 0, $lesson->get_id() );
+
+		if ( is_wp_error( $parent_check ) ) {
+			return $parent_check;
 		}
 
 		if ( ! in_array( $lesson->get_status(), array( PostStatus::PUBLISH, PostStatus::PVT ), true ) ) {
@@ -1168,22 +1210,23 @@ class LessonReviewsController extends CourseReviewsController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		$review = $this->get_object( absint( $request['id'] ) );
-		$lesson = ! empty( $review ) ? masteriyo_get_lesson( $review->get_lesson_id() ) : false;
 
 		if ( ! is_object( $review ) ) {
 			return new \WP_Error(
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
 		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
+		}
+
+		$lesson = masteriyo_get_lesson( $review->get_lesson_id() );
 
 		if ( $lesson && masteriyo_is_current_user_post_author( $lesson->get_course_id() ) ) {
 			return true;
@@ -1235,9 +1278,25 @@ class LessonReviewsController extends CourseReviewsController {
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
+		}
+
+		if ( isset( $request['lesson_id'] ) && is_null( masteriyo_get_lesson( absint( $request['lesson_id'] ) ) ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->object_type}_invalid_id",
+				__( 'Invalid lesson ID.', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		$parent_check = $this->check_review_parent( isset( $request['parent'] ) ? $request['parent'] : 0, $review->get_lesson_id(), $review->get_id() );
+
+		if ( is_wp_error( $parent_check ) ) {
+			return $parent_check;
 		}
 
 		$review_lesson_id  = $review->get_lesson_id();

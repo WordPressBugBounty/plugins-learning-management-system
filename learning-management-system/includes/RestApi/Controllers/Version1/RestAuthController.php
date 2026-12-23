@@ -206,7 +206,7 @@ class RestAuthController extends WP_REST_Controller {
 					'avatar_url'   => $user->get_avatar_url(),
 				);
 
-				$item         = json_decode( $data['meta_value'], true );
+				$item         = RestAuth::public_record( (array) json_decode( $data['meta_value'], true ) );
 				$item['id']   = $meta_id;
 				$item['user'] = $user;
 
@@ -250,7 +250,8 @@ class RestAuthController extends WP_REST_Controller {
 			'description' => $description,
 		);
 
-		$added = add_user_meta( $user_id, RestAuth::KEYS_USER_META_KEY, wp_json_encode( $api_item ) );
+		// Only the salted hash is stored. The secret is returned here, once, and cannot be read again.
+		$added = add_user_meta( $user_id, RestAuth::KEYS_USER_META_KEY, wp_json_encode( RestAuth::protect_record( $api_item ) ) );
 
 		if ( $added ) {
 			$api_item['id'] = $added;
@@ -295,30 +296,21 @@ class RestAuthController extends WP_REST_Controller {
 
 		$description = sanitize_textarea_field( $request->get_param( 'description' ) );
 
-		$nwe_api_item = array(
-			'permissions' => $permissions,
-			'description' => $description,
+		// Only these two fields change. The record is read again at write time, so a secret hashed
+		// meanwhile, or a permission saved meanwhile, is never overwritten with a stale copy.
+		$api_item = RestAuth::mutate_record(
+			$meta_id,
+			static function ( array $item ) use ( $permissions, $description ) {
+				$item['permissions'] = $permissions;
+				$item['description'] = $description;
+
+				return $item;
+			},
+			$user_id
 		);
 
-		$api_item = json_decode( $data['meta_value'], true );
-		$api_item = array_merge( $api_item, $nwe_api_item );
-
-		global $wpdb;
-
-		$update = $wpdb->update(
-			$wpdb->usermeta,
-			array(
-				'user_id'    => $user_id,
-				'meta_value' => wp_json_encode( $api_item ),
-			),
-			array(
-				'umeta_id' => $meta_id,
-				'meta_key' => RestAuth::KEYS_USER_META_KEY,
-			)
-		);
-
-		if ( $update ) {
-			return rest_ensure_response( $api_item );
+		if ( $api_item ) {
+			return rest_ensure_response( RestAuth::public_record( $api_item ) );
 		}
 
 		return new WP_Error( 'rest_api_key_update_error', __( 'Sorry, an error occurred while updating the API key secret.', 'learning-management-system' ), array( 'status' => 500 ) );

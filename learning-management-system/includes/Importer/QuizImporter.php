@@ -99,6 +99,7 @@ class QuizImporter {
 		}
 
 		$this->map_post_parents();
+		masteriyo_detach_foreign_import_references( array_values( $this->history['posts'] ?? array() ) );
 
 		/**
 		 * Fires after the quizzes have been imported.

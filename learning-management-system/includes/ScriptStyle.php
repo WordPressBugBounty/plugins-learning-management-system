@@ -1580,7 +1580,7 @@ class ScriptStyle {
 						'courseArchiveTemplates'       => array(),
 						'onBoardingPageUrl'            => admin_url( 'index.php?page=masteriyo-onboard' ),
 						'isCurrentUserAdmin'           => masteriyo_bool_to_string( masteriyo_is_current_user_admin() ),
-						'isCurrentUserInstructor'      => masteriyo_bool_to_string( masteriyo_is_current_user_instructor() ),
+						'isCurrentUserInstructor'      => masteriyo_bool_to_string( masteriyo_current_user_has_instructor_role() ),
 						'canManageEnrollments'         => masteriyo_bool_to_string( current_user_can( 'manage_masteriyo_enrollments' ) ),
 						'canManageSettings'            => masteriyo_bool_to_string( current_user_can( 'manage_options' ) || current_user_can( 'manage_masteriyo_settings' ) ),
 						// The Analytics dashboard's default card selection reads this to avoid leading with revenue on a site with no evidence of selling.
@@ -1733,7 +1733,7 @@ class ScriptStyle {
 							'googleMeet'      => admin_url( 'admin.php?page=masteriyo#/google-meet/meetings' ),
 						),
 						'isCurrentUserStudent'    => masteriyo_bool_to_string( masteriyo_is_current_user_student() ),
-						'isCurrentUserInstructor' => masteriyo_bool_to_string( masteriyo_is_current_user_instructor() ),
+						'isCurrentUserInstructor' => masteriyo_bool_to_string( masteriyo_current_user_has_instructor_role() ),
 						'isInstructorActive'      => masteriyo_bool_to_string( masteriyo_is_instructor_active() ),
 						'isUserEmailVerified'     => masteriyo_bool_to_string( masteriyo_is_user_email_verified() ),
 						'settings'                => masteriyo_get_setting( 'general' ),

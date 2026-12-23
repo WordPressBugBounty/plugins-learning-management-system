@@ -465,6 +465,15 @@ class CoursesController extends PostsController {
 	protected function get_courses_count() {
 		$post_count = parent::get_posts_count();
 
+		// A pending instructor lists published courses like a student (PostsController::prepare_objects_query), so count those.
+		if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_current_user_instructor() && ! current_user_can( 'manage_masteriyo_settings' ) ) {
+			$published         = absint( wp_count_posts( $this->post_type )->publish );
+			$post_count        = array_fill_keys( array_keys( $post_count ), 0 );
+			$post_count['any'] = $published;
+
+			$post_count[ PostStatus::PUBLISH ] = $published;
+		}
+
 		return masteriyo_array_only( $post_count, array_merge( array( 'any' ), PostStatus::all() ) );
 	}
 
@@ -1557,7 +1566,7 @@ class CoursesController extends PostsController {
 			return false;
 		}
 		// Instructors may only preview courses they authored.
-		if ( masteriyo_is_current_user_instructor() && ! masteriyo_is_current_user_admin() ) {
+		if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_current_user_admin() ) {
 			$course_id = (int) $request['id'];
 			return (int) get_post_field( 'post_author', $course_id ) === get_current_user_id();
 		}

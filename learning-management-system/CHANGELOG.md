@@ -1,3 +1,24 @@
+##### [Version 3.5.3](https://github.com/Codeinwp/learning-management-system-pro/compare/3.5.2...3.5.3) (2026-12-23)
+
+- Changed REST API key secrets so that they show only once, when a key is created.
+- Changed REST API keys so that they can write only to a fixed list of areas, and cannot change the main settings or delete accounts.
+- Changed instructor tools so that they need an approved instructor account.
+- Changed webhooks so that creating a student needs the site-wide token.
+- Fixed webhook user creation overwriting existing user accounts.
+- Fixed crafted admin links running unauthorized actions as the logged-in user.
+- Fixed lesson comments and single reviews visible to unauthorized students.
+- Fixed Google Meet links visible to students without access to the course.
+- Fixed student contact details visible to other instructors.
+- Fixed instructors being able to create sections, lessons, quizzes and questions in other instructors courses.
+- Fixed SQL injection in course enrolment date filtering.
+- Fixed REST requests that could read or change a different item from the one checked.
+- Fixed API key access outside Masteriyo routes and blocked key management through API keys.
+- Fixed REST API key lists to hide secrets after creation.
+- Fixed Mollie subscriptions that continued to charge after they ended in Masteriyo.
+- Fixed refunds of a Mollie renewal that also refunded the first order.
+- Fixed partial Mollie refunds that marked a whole subscription order as refunded.
+- Updated dependencies
+
 ##### [Version 3.5.2](https://github.com/Codeinwp/learning-management-system-pro/compare/3.5.1...3.5.2) (2026-11-17)
 
 - Fixed issue where editing a meeting overwrites its author with a random user or none.

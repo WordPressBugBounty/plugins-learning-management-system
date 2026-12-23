@@ -81,6 +81,8 @@ class RestApi {
 	 */
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_rest_routes' ) );
+
+		RequestIdGuard::init();
 	}
 
 	/**

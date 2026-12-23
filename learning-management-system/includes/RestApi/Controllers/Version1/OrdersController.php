@@ -1287,6 +1287,12 @@ class OrdersController extends PostsController {
 				return $object;
 			}
 
+			$error = $this->prepared_object_error( $object, $request, $creating );
+
+			if ( $error ) {
+				return $error;
+			}
+
 			if ( ! is_null( $request['customer_id'] ) && 0 !== $request['customer_id'] ) {
 				// Make sure customer exists.
 				if ( false === get_user_by( 'id', $request['customer_id'] ) ) {

@@ -238,7 +238,7 @@ class CertificatesController extends PostsController {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'clone_item' ),
-					'permission_callback' => array( $this, 'create_item_permissions_check' ),
+					'permission_callback' => array( $this, 'clone_item_permissions_check' ),
 					'args'                => array(
 						'name' => array(
 							'description' => 'Certificate name',
@@ -352,7 +352,7 @@ class CertificatesController extends PostsController {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'inline_pdfdraft_images_for_preview' ),
-					'permission_callback' => array( $this, 'update_item_permissions_check' ),
+					'permission_callback' => array( $this, 'create_item_permissions_check' ),
 				),
 			)
 		);
@@ -737,6 +737,18 @@ class CertificatesController extends PostsController {
 		);
 
 		return $data;
+	}
+
+	/**
+	 * Check if a given request has access to read items.
+	 *
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return boolean|\WP_Error
+	 */
+	public function get_items_permissions_check( $request ) {
+		$approval = $this->check_own_items_list_approval();
+
+		return is_wp_error( $approval ) ? $approval : parent::get_items_permissions_check( $request );
 	}
 
 	/**
@@ -1553,5 +1565,23 @@ class CertificatesController extends PostsController {
 				$this->post_type
 			)
 		);
+	}
+
+	/**
+	 * Check if a given request has access to clone a certificate.
+	 *
+	 * A clone creates a certificate and copies the source, so both checks apply.
+	 *
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return \WP_Error|boolean
+	 */
+	public function clone_item_permissions_check( $request ) {
+		$can_create = $this->create_item_permissions_check( $request );
+
+		if ( true !== $can_create ) {
+			return $can_create;
+		}
+
+		return parent::clone_item_permissions_check( $request );
 	}
 }

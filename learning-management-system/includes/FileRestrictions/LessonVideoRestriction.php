@@ -47,19 +47,25 @@ class LessonVideoRestriction extends FileRestriction {
 			$this->send_error( __( 'You are not allowed to access this file.', 'learning-management-system' ), '', 403 );
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			$this->send_lesson_video_file();
-		}
-
-		if ( $course->get_author_id() === get_current_user_id() ) {
-			$this->send_lesson_video_file();
-		}
-
-		if ( masteriyo_can_start_course( $course ) ) {
+		if ( $this->current_user_may_view( $course ) ) {
 			$this->send_lesson_video_file();
 		}
 
 		$this->send_error( __( 'You are not allowed to access this file.', 'learning-management-system' ), '', 403 );
+	}
+
+	/**
+	 * Check whether the logged-in user may view the course's lesson videos.
+	 *
+	 * @param \Masteriyo\Models\Course $course Course object.
+	 *
+	 * @return bool
+	 */
+	protected function current_user_may_view( $course ) {
+		return masteriyo_is_current_user_admin()
+			|| masteriyo_is_current_user_manager()
+			|| masteriyo_is_current_user_author_of( $course->get_author_id() )
+			|| masteriyo_can_start_course( $course );
 	}
 
 	/**

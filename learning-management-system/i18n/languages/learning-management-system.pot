@@ -2,14 +2,14 @@
 # This file is distributed under the GNU General Public License v3.0.
 msgid ""
 msgstr ""
-"Project-Id-Version: Masteriyo LMS 3.5.2\n"
+"Project-Id-Version: Masteriyo LMS 3.5.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/learning-management-system\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-17T07:52:08+00:00\n"
+"POT-Creation-Date: 2026-12-23T15:51:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.13.0-alpha\n"
 "X-Domain: learning-management-system\n"
@@ -31,7 +31,7 @@ msgstr ""
 
 #. Author of the plugin
 #: lms.php
-#: includes/Helper/core.php:7695
+#: includes/Helper/core.php:7696
 #: includes/Tracking/SendAddonsTrackingInfo.php:45
 #: addons/divi-integration/js/build/diviIntegration.js:4
 #: assets/js/build/blocks.js:281
@@ -2259,19 +2259,21 @@ msgstr ""
 #: addons/certificate/CertificateAddon.php:891
 #: addons/certificate/CertificateAddon.php:898
 #: addons/google-classroom-integration/AjaxHandlers/CourseCompletionAjaxHandler.php:72
+#: addons/google-classroom-integration/Controllers/GoogleClassroomIntegrationController.php:429
 #: addons/google-meet/RestApi/GoogleMeetController.php:296
 #: addons/wishlist/AjaxHandlers/AddCourseToWishlistAjaxHandler.php:60
 #: includes/AjaxHandlers/CourseReviewsInfiniteLoadingAjaxHandler.php:133
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:856
 #: includes/RestApi/Controllers/Version1/EnrollmentsController.php:722
 #: includes/RestApi/Controllers/Version1/EnrollmentsController.php:940
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1664
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:260
-#: includes/RestApi/Controllers/Version1/PostsController.php:62
-#: includes/RestApi/Controllers/Version1/PostsController.php:445
-#: includes/RestApi/Controllers/Version1/PostsController.php:559
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1350
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1684
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:268
+#: includes/RestApi/Controllers/Version1/PostsController.php:66
+#: includes/RestApi/Controllers/Version1/PostsController.php:526
+#: includes/RestApi/Controllers/Version1/PostsController.php:644
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1481
 #: includes/RestApi/Controllers/Version1/QuizesController.php:276
-#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:519
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:535
 msgid "Invalid course ID."
 msgstr ""
 
@@ -2387,7 +2389,7 @@ msgstr ""
 #: addons/certificate/CertificateAddon.php:1394
 #: addons/certificate/PostType/Certificate.php:34
 #: addons/certificate/PostType/Certificate.php:62
-#: includes/Helper/core.php:6731
+#: includes/Helper/core.php:6732
 #: assets/js/build/masteriyo-account.js:18
 msgid "Certificates"
 msgstr ""
@@ -2804,124 +2806,127 @@ msgstr ""
 msgid "rendered_html is required."
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:977
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:989
 msgid "You cannot create more than two published templates in the free version. Please upgrade to Pro."
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:985
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:997
 msgid "You cannot have more than two published templates in the free version. Please upgrade to Pro."
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1229
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1241
 #: assets/js/build/masteriyo-backend.js:17
 msgid "Blank Slate"
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1247
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1265
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1300
-#: addons/course-announcement/Controllers/CourseAnnouncementController.php:751
-#: addons/course-announcement/Controllers/CourseAnnouncementController.php:802
-#: addons/course-announcement/Controllers/CourseAnnouncementController.php:841
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1259
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1277
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1312
+#: addons/course-announcement/Controllers/CourseAnnouncementController.php:756
+#: addons/course-announcement/Controllers/CourseAnnouncementController.php:807
+#: addons/course-announcement/Controllers/CourseAnnouncementController.php:846
 #: addons/google-classroom-integration/Controllers/GoogleClassroomIntegrationController.php:335
-#: addons/google-meet/RestApi/GoogleMeetController.php:906
+#: addons/google-meet/RestApi/GoogleMeetController.php:963
 #: addons/group-courses/Controllers/GroupsController.php:318
 #: addons/group-courses/Controllers/GroupsController.php:1383
 #: addons/multiple-currency/Controllers/PriceZonesController.php:312
 #: addons/multiple-currency/Controllers/PriceZonesController.php:358
-#: addons/multiple-currency/Controllers/PriceZonesController.php:961
+#: addons/multiple-currency/Controllers/PriceZonesController.php:973
 #: addons/wc-integration/WcIntegrationAddon.php:2652
 #: addons/wc-integration/WcIntegrationAddon.php:2668
 #: addons/wishlist/RestApi/Controllers/Version1/WishListItemsController.php:569
 #: addons/wishlist/RestApi/Controllers/Version1/WishListItemsController.php:616
-#: includes/RestApi/Controllers/Version1/CommentsController.php:613
-#: includes/RestApi/Controllers/Version1/CommentsController.php:653
+#: includes/RestApi/Controllers/Version1/CommentsController.php:625
+#: includes/RestApi/Controllers/Version1/CommentsController.php:665
 #: includes/RestApi/Controllers/Version1/CourseBuilderController.php:279
 #: includes/RestApi/Controllers/Version1/CourseBuilderController.php:621
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:867
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:622
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:892
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:943
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:993
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1018
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1080
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1176
-#: includes/RestApi/Controllers/Version1/CoursesController.php:1589
-#: includes/RestApi/Controllers/Version1/CoursesController.php:1605
-#: includes/RestApi/Controllers/Version1/CrudController.php:125
-#: includes/RestApi/Controllers/Version1/CrudController.php:240
-#: includes/RestApi/Controllers/Version1/CrudController.php:596
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1181
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1236
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1310
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:873
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:1018
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1052
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1118
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1230
+#: includes/RestApi/Controllers/Version1/CoursesController.php:1598
+#: includes/RestApi/Controllers/Version1/CoursesController.php:1614
+#: includes/RestApi/Controllers/Version1/CrudController.php:126
+#: includes/RestApi/Controllers/Version1/CrudController.php:200
+#: includes/RestApi/Controllers/Version1/CrudController.php:322
+#: includes/RestApi/Controllers/Version1/CrudController.php:685
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1218
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1279
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1369
 #: includes/RestApi/Controllers/Version1/LessonsController.php:270
-#: includes/RestApi/Controllers/Version1/LessonsController.php:369
-#: includes/RestApi/Controllers/Version1/NotificationsController.php:699
-#: includes/RestApi/Controllers/Version1/NotificationsController.php:743
-#: includes/RestApi/Controllers/Version1/NotificationsController.php:830
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:513
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:719
+#: includes/RestApi/Controllers/Version1/LessonsController.php:373
+#: includes/RestApi/Controllers/Version1/NotificationsController.php:695
+#: includes/RestApi/Controllers/Version1/NotificationsController.php:739
+#: includes/RestApi/Controllers/Version1/NotificationsController.php:816
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:509
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:660
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:721
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1021
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1509
-#: includes/RestApi/Controllers/Version1/PostsController.php:430
-#: includes/RestApi/Controllers/Version1/PostsController.php:544
-#: includes/RestApi/Controllers/Version1/PostsController.php:915
-#: includes/RestApi/Controllers/Version1/PostsController.php:964
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:301
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1147
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1193
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1423
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1510
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:752
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:762
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:842
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:852
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1234
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1244
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1281
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1609
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1515
+#: includes/RestApi/Controllers/Version1/PostsController.php:511
+#: includes/RestApi/Controllers/Version1/PostsController.php:629
+#: includes/RestApi/Controllers/Version1/PostsController.php:1003
+#: includes/RestApi/Controllers/Version1/PostsController.php:1056
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:302
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1236
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1288
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1488
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1614
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:757
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:767
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:847
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:857
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1249
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1272
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1304
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1337
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1740
 #: includes/RestApi/Controllers/Version1/QuizBuilderController.php:195
 #: includes/RestApi/Controllers/Version1/QuizBuilderController.php:489
 #: includes/RestApi/Controllers/Version1/QuizesController.php:924
 #: includes/RestApi/Controllers/Version1/QuizesController.php:1671
-#: includes/RestApi/Controllers/Version1/QuizesController.php:1694
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:937
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:988
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1074
-#: includes/RestApi/Controllers/Version1/SectionsController.php:570
-#: includes/RestApi/Controllers/Version1/SectionsController.php:616
+#: includes/RestApi/Controllers/Version1/QuizesController.php:1710
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:972
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1037
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1149
+#: includes/RestApi/Controllers/Version1/RestController.php:174
+#: includes/RestApi/Controllers/Version1/SectionsController.php:587
+#: includes/RestApi/Controllers/Version1/SectionsController.php:633
 #: includes/RestApi/Controllers/Version1/WebhooksController.php:353
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1624
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1668
+#: includes/RestApi/RequestIdGuard.php:83
+#: includes/Traits/ReviewReadAccess.php:145
 msgid "Invalid ID."
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1258
-#: includes/RestApi/Controllers/Version1/CommentsController.php:640
-#: includes/RestApi/Controllers/Version1/PostsController.php:904
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1270
+#: includes/RestApi/Controllers/Version1/CommentsController.php:652
+#: includes/RestApi/Controllers/Version1/PostsController.php:992
 msgid "Unable to clone"
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1447
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1459
 msgid "Request not found."
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1454
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1466
 msgid "Filesystem or ZipArchive class not available."
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1469
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1481
 msgid "Failed to download fonts."
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1475
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1487
 msgid "Temporary file does not exist."
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1500
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1512
 msgid "Failed to open the ZIP file."
 msgstr ""
 
-#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1511
+#: addons/certificate/RestApi/Controllers/Version1/CertificatesController.php:1523
 #: assets/js/build/masteriyo-backend.js:20
 msgid "Certificate fonts installed."
 msgstr ""
@@ -2946,17 +2951,17 @@ msgstr ""
 msgid "Share your certificate"
 msgstr ""
 
-#: addons/course-announcement/Controllers/CourseAnnouncementController.php:704
-#: addons/course-announcement/Controllers/CourseAnnouncementController.php:737
-#: addons/course-announcement/Controllers/CourseAnnouncementController.php:788
+#: addons/course-announcement/Controllers/CourseAnnouncementController.php:709
+#: addons/course-announcement/Controllers/CourseAnnouncementController.php:742
+#: addons/course-announcement/Controllers/CourseAnnouncementController.php:793
 #: addons/google-classroom-integration/Controllers/GoogleClassroomIntegrationController.php:149
-#: addons/google-classroom-integration/Controllers/GoogleClassroomIntegrationController.php:413
+#: addons/google-classroom-integration/Controllers/GoogleClassroomIntegrationController.php:420
 #: addons/google-meet/RestApi/GoogleMeetController.php:249
 #: addons/google-meet/RestApi/GoogleMeetController.php:282
-#: addons/google-meet/RestApi/GoogleMeetController.php:361
-#: addons/google-meet/RestApi/GoogleMeetController.php:411
-#: addons/google-meet/RestApi/GoogleMeetController.php:472
-#: addons/google-meet/RestApi/GoogleMeetController.php:1115
+#: addons/google-meet/RestApi/GoogleMeetController.php:365
+#: addons/google-meet/RestApi/GoogleMeetController.php:415
+#: addons/google-meet/RestApi/GoogleMeetController.php:502
+#: addons/google-meet/RestApi/GoogleMeetController.php:1172
 #: addons/group-courses/Controllers/GroupsController.php:264
 #: addons/group-courses/Controllers/GroupsController.php:496
 #: addons/group-courses/Controllers/GroupsController.php:538
@@ -2973,7 +2978,7 @@ msgstr ""
 #: addons/scorm/Controllers/ScormController.php:151
 #: addons/scorm/Controllers/ScormController.php:186
 #: addons/scorm/Controllers/ScormController.php:363
-#: addons/scorm/Controllers/ScormController.php:405
+#: addons/scorm/Controllers/ScormController.php:409
 #: addons/wishlist/RestApi/Controllers/Version1/WishListItemsController.php:510
 #: addons/wishlist/RestApi/Controllers/Version1/WishListItemsController.php:559
 #: addons/wishlist/RestApi/Controllers/Version1/WishListItemsController.php:606
@@ -2981,42 +2986,42 @@ msgstr ""
 #: includes/RestApi/Controllers/Version1/AnalyticsController.php:630
 #: includes/RestApi/Controllers/Version1/ChangelogController.php:260
 #: includes/RestApi/Controllers/Version1/CommentsController.php:210
-#: includes/RestApi/Controllers/Version1/CommentsController.php:239
-#: includes/RestApi/Controllers/Version1/CommentsController.php:268
-#: includes/RestApi/Controllers/Version1/CommentsController.php:297
-#: includes/RestApi/Controllers/Version1/CommentsController.php:328
-#: includes/RestApi/Controllers/Version1/CommentsController.php:873
+#: includes/RestApi/Controllers/Version1/CommentsController.php:243
+#: includes/RestApi/Controllers/Version1/CommentsController.php:272
+#: includes/RestApi/Controllers/Version1/CommentsController.php:301
+#: includes/RestApi/Controllers/Version1/CommentsController.php:336
+#: includes/RestApi/Controllers/Version1/CommentsController.php:885
 #: includes/RestApi/Controllers/Version1/CourseChildrenController.php:117
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:854
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:899
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:944
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:982
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1017
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:860
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:905
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:950
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:988
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1058
 #: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:601
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:650
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:693
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:823
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:646
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:689
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:819
 #: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:871
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:758
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:801
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:846
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:879
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:934
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:788
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:817
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:846
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1005
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1071
-#: includes/RestApi/Controllers/Version1/CoursesController.php:1639
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:755
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:798
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:847
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:912
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:961
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:820
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:849
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:878
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1043
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1109
+#: includes/RestApi/Controllers/Version1/CoursesController.php:1648
 #: includes/RestApi/Controllers/Version1/CoursesImportExportController.php:572
 #: includes/RestApi/Controllers/Version1/ErrorReportsController.php:93
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:959
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1007
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1036
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1065
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1167
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1227
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1643
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:986
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1034
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1072
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1101
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1209
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1270
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1663
 #: includes/RestApi/Controllers/Version1/LogsController.php:163
 #: includes/RestApi/Controllers/Version1/NotificationsController.php:653
 #: includes/RestApi/Controllers/Version1/NotificationsController.php:686
@@ -3025,58 +3030,58 @@ msgstr ""
 #: includes/RestApi/Controllers/Version1/NotificationsController.php:807
 #: includes/RestApi/Controllers/Version1/OpenAIController.php:127
 #: includes/RestApi/Controllers/Version1/OrderItemsController.php:500
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:557
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:605
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:654
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:706
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:551
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:599
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:651
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:712
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1007
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1055
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1116
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1170
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1203
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1615
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1621
 #: includes/RestApi/Controllers/Version1/PostsController.php:48
-#: includes/RestApi/Controllers/Version1/PostsController.php:326
-#: includes/RestApi/Controllers/Version1/PostsController.php:370
-#: includes/RestApi/Controllers/Version1/PostsController.php:410
-#: includes/RestApi/Controllers/Version1/PostsController.php:484
-#: includes/RestApi/Controllers/Version1/PostsController.php:524
-#: includes/RestApi/Controllers/Version1/PostsController.php:955
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:271
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1087
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1133
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1179
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1223
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1362
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1495
+#: includes/RestApi/Controllers/Version1/PostsController.php:350
+#: includes/RestApi/Controllers/Version1/PostsController.php:394
+#: includes/RestApi/Controllers/Version1/PostsController.php:487
+#: includes/RestApi/Controllers/Version1/PostsController.php:565
+#: includes/RestApi/Controllers/Version1/PostsController.php:605
+#: includes/RestApi/Controllers/Version1/PostsController.php:1043
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:272
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1148
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1226
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1278
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1328
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1467
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1626
 #: includes/RestApi/Controllers/Version1/QuizBuilderController.php:137
 #: includes/RestApi/Controllers/Version1/QuizBuilderController.php:459
 #: includes/RestApi/Controllers/Version1/QuizesController.php:255
 #: includes/RestApi/Controllers/Version1/QuizesController.php:344
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:783
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:811
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:840
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:915
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:979
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:815
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:843
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:872
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:953
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1028
 #: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:220
 #: includes/RestApi/Controllers/Version1/RestAuthController.php:156
 #: includes/RestApi/Controllers/Version1/SectionChildrenController.php:117
-#: includes/RestApi/Controllers/Version1/SectionsController.php:556
-#: includes/RestApi/Controllers/Version1/SectionsController.php:602
+#: includes/RestApi/Controllers/Version1/SectionsController.php:573
+#: includes/RestApi/Controllers/Version1/SectionsController.php:619
 #: includes/RestApi/Controllers/Version1/SettingsController.php:337
 #: includes/RestApi/Controllers/Version1/SettingsController.php:356
 #: includes/RestApi/Controllers/Version1/SettingsController.php:375
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:677
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:718
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:747
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:776
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:807
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:680
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:725
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:754
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:783
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:818
 #: includes/RestApi/Controllers/Version1/UsersController.php:1852
-#: includes/RestApi/Controllers/Version1/UsersController.php:1895
-#: includes/RestApi/Controllers/Version1/UsersController.php:1935
-#: includes/RestApi/Controllers/Version1/UsersController.php:1975
-#: includes/RestApi/Controllers/Version1/UsersController.php:2025
-#: includes/RestApi/Controllers/Version1/UsersController.php:2152
+#: includes/RestApi/Controllers/Version1/UsersController.php:1916
+#: includes/RestApi/Controllers/Version1/UsersController.php:1956
+#: includes/RestApi/Controllers/Version1/UsersController.php:1996
+#: includes/RestApi/Controllers/Version1/UsersController.php:2050
+#: includes/RestApi/Controllers/Version1/UsersController.php:2177
 #: includes/RestApi/Controllers/Version1/UsersImportExportController.php:183
 #: includes/RestApi/Controllers/Version1/UtilitiesController.php:119
 #: includes/RestApi/Controllers/Version1/UtilitiesController.php:146
@@ -3084,95 +3089,95 @@ msgstr ""
 msgid "Sorry, the permission object for this resource is null."
 msgstr ""
 
-#: addons/course-announcement/Controllers/CourseAnnouncementController.php:715
-#: addons/google-meet/RestApi/GoogleMeetController.php:1126
+#: addons/course-announcement/Controllers/CourseAnnouncementController.php:720
+#: addons/google-meet/RestApi/GoogleMeetController.php:1203
 #: addons/multiple-currency/Controllers/PriceZonesController.php:275
-#: includes/RestApi/Controllers/Version1/CommentsController.php:275
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:960
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:857
+#: includes/RestApi/Controllers/Version1/CommentsController.php:279
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:966
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:874
 #: includes/RestApi/Controllers/Version1/EnrollmentsController.php:180
 #: includes/RestApi/Controllers/Version1/NotificationsController.php:664
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:632
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:629
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1127
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1150
-#: includes/RestApi/Controllers/Version1/PostsController.php:388
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1098
+#: includes/RestApi/Controllers/Version1/PostsController.php:412
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1165
 #: includes/RestApi/Controllers/Version1/QuizBuilderController.php:466
 #: includes/RestApi/Controllers/Version1/RestTermsController.php:211
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:754
-#: includes/RestApi/Controllers/Version1/UsersController.php:1942
-#: includes/RestApi/Controllers/Version1/UsersController.php:1952
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:761
+#: includes/RestApi/Controllers/Version1/UsersController.php:1963
+#: includes/RestApi/Controllers/Version1/UsersController.php:1973
 #: includes/RestApi/Controllers/Version1/UsersImportExportController.php:190
 msgid "Sorry, you are not allowed to create resources."
 msgstr ""
 
-#: addons/course-announcement/Controllers/CourseAnnouncementController.php:761
-#: addons/google-meet/RestApi/GoogleMeetController.php:422
-#: addons/google-meet/RestApi/GoogleMeetController.php:432
-#: addons/google-meet/RestApi/GoogleMeetController.php:449
-#: addons/google-meet/RestApi/GoogleMeetController.php:483
-#: addons/google-meet/RestApi/GoogleMeetController.php:499
+#: addons/course-announcement/Controllers/CourseAnnouncementController.php:766
+#: addons/google-meet/RestApi/GoogleMeetController.php:426
+#: addons/google-meet/RestApi/GoogleMeetController.php:436
+#: addons/google-meet/RestApi/GoogleMeetController.php:457
+#: addons/google-meet/RestApi/GoogleMeetController.php:517
+#: addons/google-meet/RestApi/GoogleMeetController.php:533
 #: addons/multiple-currency/Controllers/PriceZonesController.php:368
 #: addons/multiple-currency/Controllers/PriceZonesController.php:401
-#: addons/scorm/Controllers/ScormController.php:383
-#: includes/RestApi/Controllers/Version1/CommentsController.php:306
-#: includes/RestApi/Controllers/Version1/CommentsController.php:880
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1026
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:882
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:892
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:912
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1049
+#: addons/scorm/Controllers/ScormController.php:387
+#: includes/RestApi/Controllers/Version1/CommentsController.php:314
+#: includes/RestApi/Controllers/Version1/CommentsController.php:892
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1071
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:878
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:896
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:939
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1087
 #: includes/RestApi/Controllers/Version1/EnrollmentsController.php:202
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1205
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:684
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1248
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:690
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1181
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1626
-#: includes/RestApi/Controllers/Version1/PostsController.php:462
-#: includes/RestApi/Controllers/Version1/PostsController.php:502
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1157
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1255
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:957
-#: includes/RestApi/Controllers/Version1/SectionsController.php:580
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:816
-#: includes/RestApi/Controllers/Version1/UsersController.php:1991
-#: includes/RestApi/Controllers/Version1/UsersController.php:2003
-#: includes/RestApi/Controllers/Version1/UsersController.php:2032
-#: includes/RestApi/Controllers/Version1/UsersController.php:2042
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1632
+#: includes/RestApi/Controllers/Version1/PostsController.php:543
+#: includes/RestApi/Controllers/Version1/PostsController.php:583
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1256
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1315
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1006
+#: includes/RestApi/Controllers/Version1/SectionsController.php:597
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:831
+#: includes/RestApi/Controllers/Version1/UsersController.php:2012
+#: includes/RestApi/Controllers/Version1/UsersController.php:2028
+#: includes/RestApi/Controllers/Version1/UsersController.php:2057
+#: includes/RestApi/Controllers/Version1/UsersController.php:2067
 msgid "Sorry, you are not allowed to delete resources."
 msgstr ""
 
-#: addons/course-announcement/Controllers/CourseAnnouncementController.php:821
-#: addons/google-meet/RestApi/GoogleMeetController.php:372
-#: addons/google-meet/RestApi/GoogleMeetController.php:389
+#: addons/course-announcement/Controllers/CourseAnnouncementController.php:826
+#: addons/google-meet/RestApi/GoogleMeetController.php:376
+#: addons/google-meet/RestApi/GoogleMeetController.php:393
 #: addons/multiple-currency/Controllers/PriceZonesController.php:322
 #: addons/scorm/Controllers/ScormController.php:195
-#: includes/RestApi/Controllers/Version1/CommentsController.php:337
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:995
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:834
+#: includes/RestApi/Controllers/Version1/CommentsController.php:349
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1039
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:826
 #: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:844
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:953
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1126
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1275
-#: includes/RestApi/Controllers/Version1/LessonsController.php:310
-#: includes/RestApi/Controllers/Version1/LessonsController.php:359
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:746
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:974
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1180
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1334
+#: includes/RestApi/Controllers/Version1/LessonsController.php:314
+#: includes/RestApi/Controllers/Version1/LessonsController.php:363
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:768
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1227
-#: includes/RestApi/Controllers/Version1/PostsController.php:576
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1203
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1397
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1409
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1433
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1024
-#: includes/RestApi/Controllers/Version1/SectionsController.php:626
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:785
-#: includes/RestApi/Controllers/Version1/UsersController.php:2159
-#: includes/RestApi/Controllers/Version1/UsersController.php:2171
+#: includes/RestApi/Controllers/Version1/PostsController.php:661
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1308
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1514
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1526
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1537
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1099
+#: includes/RestApi/Controllers/Version1/SectionsController.php:643
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:796
+#: includes/RestApi/Controllers/Version1/UsersController.php:2184
+#: includes/RestApi/Controllers/Version1/UsersController.php:2196
 msgid "Sorry, you are not allowed to update resources."
 msgstr ""
 
 #: addons/course-announcement/CourseAnnouncementAddon.php:95
 #: addons/course-announcement/CourseAnnouncementAddon.php:96
-#: includes/Helper/core.php:6737
+#: includes/Helper/core.php:6738
 #: assets/js/build/masteriyo-account.js:18
 #: assets/js/build/masteriyo-interactive.js:20
 #: assets/js/build/masteriyo-interactive.js:23
@@ -4495,8 +4500,8 @@ msgid "Select a course that you want to remove from"
 msgstr ""
 
 #: addons/fluent-crm/actions/RemoveFromCourseAction.php:109
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:649
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:826
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:678
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:860
 msgid "User is not enrolled in the course."
 msgstr ""
 
@@ -4882,38 +4887,39 @@ msgstr ""
 #: addons/google-meet/RestApi/GoogleMeetController.php:260
 #: addons/google-meet/RestApi/GoogleMeetSettingController.php:146
 #: addons/multiple-currency/Controllers/PriceZonesController.php:242
-#: includes/RestApi/Controllers/Version1/CommentsController.php:246
+#: includes/RestApi/Controllers/Version1/CommentsController.php:250
 #: includes/RestApi/Controllers/Version1/CourseChildrenController.php:124
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:779
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:795
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:776
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:827
 #: includes/RestApi/Controllers/Version1/EnrollmentsController.php:160
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:966
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1014
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:993
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1050
 #: includes/RestApi/Controllers/Version1/NotificationsController.php:785
-#: includes/RestApi/Controllers/Version1/NotificationsController.php:818
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:583
-#: includes/RestApi/Controllers/Version1/PostsController.php:333
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1236
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1247
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:789
+#: includes/RestApi/Controllers/Version1/NotificationsController.php:830
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:577
+#: includes/RestApi/Controllers/Version1/PostsController.php:331
+#: includes/RestApi/Controllers/Version1/PostsController.php:357
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1341
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1352
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:821
 #: includes/RestApi/Controllers/Version1/RestTermsController.php:191
 #: includes/RestApi/Controllers/Version1/SectionChildrenController.php:124
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:725
-#: includes/RestApi/Controllers/Version1/UsersController.php:1902
-#: includes/RestApi/Controllers/Version1/UsersController.php:1912
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:732
+#: includes/RestApi/Controllers/Version1/UsersController.php:1923
+#: includes/RestApi/Controllers/Version1/UsersController.php:1933
 msgid "Sorry, you cannot list resources."
 msgstr ""
 
-#: addons/google-classroom-integration/Controllers/GoogleClassroomIntegrationController.php:430
+#: addons/google-classroom-integration/Controllers/GoogleClassroomIntegrationController.php:447
 msgid "Sorry, you are not allowed to enroll students into a course you do not own."
 msgstr ""
 
 #: addons/google-classroom-integration/Controllers/GoogleClassroomSettingController.php:115
 #: addons/google-meet/RestApi/GoogleMeetSettingController.php:213
-#: addons/scorm/Controllers/ScormController.php:548
+#: addons/scorm/Controllers/ScormController.php:552
 #: includes/RestApi/Controllers/Version1/CoursesImportExportController.php:462
 #: includes/RestApi/Controllers/Version1/CoursesImportExportController.php:516
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1936
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1942
 #: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:188
 #: includes/RestApi/Controllers/Version1/SettingsController.php:187
 #: includes/RestApi/Controllers/Version1/UsersImportExportController.php:152
@@ -4922,9 +4928,9 @@ msgstr ""
 
 #: addons/google-classroom-integration/Controllers/GoogleClassroomSettingController.php:126
 #: addons/google-meet/RestApi/GoogleMeetSettingController.php:224
-#: addons/scorm/Controllers/ScormController.php:559
+#: addons/scorm/Controllers/ScormController.php:563
 #: includes/RestApi/Controllers/Version1/CoursesImportExportController.php:490
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1947
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1953
 #: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:199
 #: includes/RestApi/Controllers/Version1/SettingsController.php:198
 #: includes/RestApi/Controllers/Version1/UsersImportExportController.php:163
@@ -4987,7 +4993,7 @@ msgstr ""
 #: addons/google-classroom-integration/PostType/GoogleClassroomIntegration.php:34
 #: addons/google-classroom-integration/PostType/GoogleClassroomIntegration.php:61
 #: addons/google-classroom-integration/templates/google-classroom.php:33
-#: includes/Helper/core.php:6749
+#: includes/Helper/core.php:6750
 #: assets/js/build/masteriyo-backend.js:29
 msgid "Google Classroom"
 msgstr ""
@@ -5099,7 +5105,7 @@ msgstr[1] ""
 #: addons/google-meet/PostType/GoogleMeet.php:39
 #: addons/google-meet/PostType/GoogleMeet.php:40
 #: addons/google-meet/PostType/GoogleMeet.php:67
-#: includes/Helper/core.php:6755
+#: includes/Helper/core.php:6756
 #: assets/js/build/masteriyo-account.js:18
 #: assets/js/build/masteriyo-account.js:21
 #: assets/js/build/masteriyo-backend.js:35
@@ -5192,60 +5198,63 @@ msgid "Invalid Google Meet."
 msgstr ""
 
 #: addons/google-meet/RestApi/GoogleMeetController.php:318
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1699
-#: includes/RestApi/Controllers/Version1/PostsController.php:103
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1719
+#: includes/RestApi/Controllers/Version1/PostsController.php:107
 #: includes/RestApi/Controllers/Version1/QuizesController.php:312
 msgid "Sorry, you have not bought the course."
 msgstr ""
 
 #: addons/google-meet/RestApi/GoogleMeetController.php:328
-#: addons/google-meet/RestApi/GoogleMeetController.php:339
+#: addons/google-meet/RestApi/GoogleMeetController.php:343
 #: addons/revenue-sharing/Controllers/WithdrawsController.php:200
-#: includes/RestApi/Controllers/Version1/CommentsController.php:219
+#: includes/RestApi/Controllers/Version1/CommentsController.php:223
 #: includes/RestApi/Controllers/Version1/CourseBuilderController.php:143
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:877
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:910
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:922
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:612
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:630
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:661
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:673
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:812
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:824
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:824
-#: includes/RestApi/Controllers/Version1/CoursesController.php:1664
-#: includes/RestApi/Controllers/Version1/CoursesController.php:1691
-#: includes/RestApi/Controllers/Version1/CoursesController.php:1709
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1043
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1685
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1709
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:537
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:883
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:916
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:928
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:608
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:626
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:657
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:669
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:815
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:825
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:856
+#: includes/RestApi/Controllers/Version1/CoursesController.php:1673
+#: includes/RestApi/Controllers/Version1/CoursesController.php:1700
+#: includes/RestApi/Controllers/Version1/CoursesController.php:1718
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1079
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1705
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1729
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:531
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1033
 #: includes/RestApi/Controllers/Version1/OrdersController.php:1066
-#: includes/RestApi/Controllers/Version1/PostsController.php:85
-#: includes/RestApi/Controllers/Version1/PostsController.php:114
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:278
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1404
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1418
+#: includes/RestApi/Controllers/Version1/PostsController.php:89
+#: includes/RestApi/Controllers/Version1/PostsController.php:118
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:279
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1535
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1549
 #: includes/RestApi/Controllers/Version1/QuizBuilderController.php:146
 #: includes/RestApi/Controllers/Version1/QuizesController.php:298
 #: includes/RestApi/Controllers/Version1/QuizesController.php:322
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:818
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:850
 #: includes/RestApi/Controllers/Version1/UsersController.php:1859
-#: includes/RestApi/Controllers/Version1/UsersController.php:1872
+#: includes/RestApi/Controllers/Version1/UsersController.php:1893
+#: includes/Traits/ReviewReadAccess.php:153
 msgid "Sorry, you are not allowed to read resources."
 msgstr ""
 
-#: addons/google-meet/RestApi/GoogleMeetController.php:1139
+#: addons/google-meet/RestApi/GoogleMeetController.php:1183
 #: addons/wishlist/RestApi/Controllers/Version1/WishListItemsController.php:520
 #: includes/Models/Order/OrderItemCourse.php:194
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:855
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1111
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:887
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1128
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1110
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1178
 #: includes/RestApi/Controllers/Version1/QuizesController.php:372
 msgid "Invalid course ID"
 msgstr ""
 
-#: addons/google-meet/RestApi/GoogleMeetController.php:1149
+#: addons/google-meet/RestApi/GoogleMeetController.php:1213
 msgid "Sorry, you are not allowed to create google_meet session for others course."
 msgstr ""
 
@@ -5259,7 +5268,7 @@ msgid "Post not found."
 msgstr ""
 
 #: addons/group-courses/Controllers/GroupsController.php:295
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1625
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1756
 msgid "Sorry, you are not allowed to view this resource."
 msgstr ""
 
@@ -5272,18 +5281,18 @@ msgstr ""
 
 #: addons/group-courses/Controllers/GroupsController.php:519
 #: addons/group-courses/Controllers/GroupsController.php:1305
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1116
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1265
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1303
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1014
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1170
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1324
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1375
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1089
 msgid "Sorry, you are not allowed to update this resource."
 msgstr ""
 
 #: addons/group-courses/Controllers/GroupsController.php:561
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:902
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1039
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1195
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:947
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:929
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1077
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1238
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:996
 #: includes/RestApi/Controllers/Version1/RestTermsController.php:273
 msgid "Sorry, you are not allowed to delete this resource."
 msgstr ""
@@ -5306,13 +5315,13 @@ msgstr ""
 
 #. translators: %s: post type
 #: addons/group-courses/Controllers/GroupsController.php:1351
-#: addons/multiple-currency/Controllers/PriceZonesController.php:929
-#: includes/RestApi/Controllers/Version1/CommentsController.php:842
+#: addons/multiple-currency/Controllers/PriceZonesController.php:941
+#: includes/RestApi/Controllers/Version1/CommentsController.php:854
 #: includes/RestApi/Controllers/Version1/NotificationsController.php:915
-#: includes/RestApi/Controllers/Version1/PostsController.php:1119
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1544
+#: includes/RestApi/Controllers/Version1/PostsController.php:1211
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1675
 #: includes/RestApi/Controllers/Version1/RestTermsController.php:341
-#: includes/RestApi/Controllers/Version1/UsersController.php:2120
+#: includes/RestApi/Controllers/Version1/UsersController.php:2145
 #, php-format
 msgid "The %s cannot be bulk deleted."
 msgstr ""
@@ -5322,7 +5331,7 @@ msgstr ""
 #: addons/group-courses/GroupCoursesAddon.php:2555
 #: addons/group-courses/PostType/Group.php:39
 #: addons/group-courses/PostType/Group.php:67
-#: includes/Helper/core.php:6766
+#: includes/Helper/core.php:6767
 #: assets/js/build/masteriyo-account.js:18
 msgid "Groups"
 msgstr ""
@@ -5690,7 +5699,7 @@ msgstr ""
 #: addons/lemon-squeezy-integration/LemonSqueezyIntegrationAddon.php:575
 #: addons/lemon-squeezy-integration/LemonSqueezyIntegrationAddon.php:727
 #: addons/mollie/Mollie.php:401
-#: addons/mollie/MollieAddon.php:158
+#: addons/mollie/MollieAddon.php:185
 #: addons/stripe/StripeAddon.php:1662
 msgid "Order not found."
 msgstr ""
@@ -5722,7 +5731,8 @@ msgid "Item not found."
 msgstr ""
 
 #: addons/lemon-squeezy-integration/Request.php:138
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1340
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1406
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1471
 msgid "Course does not exist."
 msgstr ""
 
@@ -5750,22 +5760,23 @@ msgstr ""
 
 #: addons/migration-tool/Controllers/LMSMigrationController.php:270
 #: addons/scorm/Controllers/ScormController.php:371
-#: addons/scorm/Controllers/ScormController.php:413
+#: addons/scorm/Controllers/ScormController.php:417
 #: includes/RestApi/Controllers/Version1/CoursesImportExportController.php:584
+#: includes/RestApi/Controllers/Version1/LessonsController.php:306
 #: includes/RestApi/Controllers/Version1/OpenAIController.php:135
-#: includes/RestApi/Controllers/Version1/PostsController.php:378
-#: includes/RestApi/Controllers/Version1/PostsController.php:418
-#: includes/RestApi/Controllers/Version1/PostsController.php:492
-#: includes/RestApi/Controllers/Version1/PostsController.php:532
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1370
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1221
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1503
+#: includes/RestApi/Controllers/Version1/PostsController.php:402
+#: includes/RestApi/Controllers/Version1/PostsController.php:495
+#: includes/RestApi/Controllers/Version1/PostsController.php:573
+#: includes/RestApi/Controllers/Version1/PostsController.php:613
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1500
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1292
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1634
 #: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:228
 msgid "Sorry, you are not approved by the manager."
 msgstr ""
 
 #: addons/migration-tool/Controllers/LMSMigrationController.php:280
-#: addons/scorm/Controllers/ScormController.php:425
+#: addons/scorm/Controllers/ScormController.php:429
 #: includes/RestApi/Controllers/Version1/CoursesImportExportController.php:594
 #: includes/RestApi/Controllers/Version1/OpenAIController.php:145
 #: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:238
@@ -5921,28 +5932,72 @@ msgstr ""
 msgid "Thank you for your payment. Your transaction has been completed, and a receipt for your purchase has been emailed to you. Log into your Mollie account to view transaction details."
 msgstr ""
 
-#: addons/mollie/MollieAddon.php:131
+#: addons/mollie/MollieAddon.php:158
 msgid "Metadata is missing."
 msgstr ""
 
-#: addons/mollie/MollieAddon.php:137
+#: addons/mollie/MollieAddon.php:164
 msgid "Invalid order ID in payment metadata."
 msgstr ""
 
-#: addons/mollie/MollieAddon.php:150
+#: addons/mollie/MollieAddon.php:177
 msgid "Another webhook for this order is still processing. Please retry."
 msgstr ""
 
-#: addons/mollie/MollieAddon.php:201
+#: addons/mollie/MollieAddon.php:258
 msgid "Payment ID does not match the stored transaction."
 msgstr ""
 
-#: addons/mollie/MollieAddon.php:210
+#: addons/mollie/MollieAddon.php:269
 msgid "Payment subscription ID does not match the stored subscription."
 msgstr ""
 
+#: addons/mollie/MollieAddon.php:278
+msgid "The Mollie subscription could not be cancelled. Please retry."
+msgstr ""
+
+#. translators: 1: Mollie payment ID 2: refunded amount 3: charged back amount 4: currency
+#: addons/mollie/MollieAddon.php:424
+#, php-format
+msgid "Mollie payment %1$s was partially reversed (refunded %2$s, charged back %3$s %4$s). The order and subscription were left unchanged."
+msgstr ""
+
+#. translators: %s: Mollie payment ID
+#: addons/mollie/MollieAddon.php:439
+#, php-format
+msgid "Mollie payment %s was paid for a subscription that has already ended. The order was not reactivated; refund the payment in the Mollie dashboard if needed."
+msgstr ""
+
+#: addons/mollie/MollieAddon.php:475
+msgid "The order of the ended subscription could not be saved. Please retry."
+msgstr ""
+
+#: addons/mollie/MollieAddon.php:487
+msgid "The Mollie order note could not be saved. Please retry."
+msgstr ""
+
+#. translators: 1: Mollie payment ID 2: currency
+#: addons/mollie/MollieAddon.php:520
+#, php-format
+msgid "Mollie renewal payment %1$s was fully refunded or charged back (%2$s). The order was left as it is and the subscription is set to cancelled."
+msgstr ""
+
+#: addons/mollie/MollieAddon.php:540
+msgid "The Mollie reversal history could not be saved. Please retry."
+msgstr ""
+
+#. translators: 1: Mollie subscription ID 2: error message
+#: addons/mollie/MollieAddon.php:700
+#, php-format
+msgid "The Mollie subscription %1$s could not be cancelled, so Mollie may keep charging. Cancel it in the Mollie dashboard, and check that the configured API key is in the same test/live mode the subscription was created in. Error: %2$s"
+msgstr ""
+
+#: addons/mollie/MollieAddon.php:760
+msgid "The ended subscription could not be saved. Please retry."
+msgstr ""
+
 #. translators: %s: order id
-#: addons/mollie/MollieAddon.php:536
+#: addons/mollie/MollieAddon.php:974
 #, php-format
 msgid "Subscription for Order #%s"
 msgstr ""
@@ -5964,47 +6019,47 @@ msgstr ""
 msgid "Failed to move database to target location."
 msgstr ""
 
-#: addons/multiple-currency/Controllers/PriceZonesController.php:763
+#: addons/multiple-currency/Controllers/PriceZonesController.php:775
 msgid "You cannot create more than two active pricing zones in the free version. Please upgrade to Pro."
 msgstr ""
 
-#: addons/multiple-currency/Controllers/PriceZonesController.php:766
+#: addons/multiple-currency/Controllers/PriceZonesController.php:778
 msgid "You cannot have more than two active pricing zones in the free version. Please upgrade to Pro."
-msgstr ""
-
-#: addons/multiple-currency/Controllers/PriceZonesController.php:772
-#: addons/multiple-currency/Controllers/PriceZonesController.php:788
-msgid "Pricing zone name is required."
-msgstr ""
-
-#: addons/multiple-currency/Controllers/PriceZonesController.php:776
-#: addons/multiple-currency/Controllers/PriceZonesController.php:792
-#: assets/js/build/masteriyo-backend.js:64
-msgid "Pricing zone exchange rate must be a positive number."
-msgstr ""
-
-#: addons/multiple-currency/Controllers/PriceZonesController.php:780
-#: addons/multiple-currency/Controllers/PriceZonesController.php:796
-msgid "Pricing zone currency is required."
 msgstr ""
 
 #: addons/multiple-currency/Controllers/PriceZonesController.php:784
 #: addons/multiple-currency/Controllers/PriceZonesController.php:800
+msgid "Pricing zone name is required."
+msgstr ""
+
+#: addons/multiple-currency/Controllers/PriceZonesController.php:788
+#: addons/multiple-currency/Controllers/PriceZonesController.php:804
+#: assets/js/build/masteriyo-backend.js:64
+msgid "Pricing zone exchange rate must be a positive number."
+msgstr ""
+
+#: addons/multiple-currency/Controllers/PriceZonesController.php:792
+#: addons/multiple-currency/Controllers/PriceZonesController.php:808
+msgid "Pricing zone currency is required."
+msgstr ""
+
+#: addons/multiple-currency/Controllers/PriceZonesController.php:796
+#: addons/multiple-currency/Controllers/PriceZonesController.php:812
 msgid "At least one country must be selected for the pricing zone."
 msgstr ""
 
-#: addons/multiple-currency/Controllers/PriceZonesController.php:807
+#: addons/multiple-currency/Controllers/PriceZonesController.php:819
 msgid "The selected currency must be different from the base currency. Please choose a different currency for the pricing zone."
 msgstr ""
 
 #. translators: %s: country name
-#: addons/multiple-currency/Controllers/PriceZonesController.php:841
+#: addons/multiple-currency/Controllers/PriceZonesController.php:853
 #, php-format
 msgid "The country %s is already in another pricing zone."
 msgstr ""
 
 #. translators: %s: currency name
-#: addons/multiple-currency/Controllers/PriceZonesController.php:865
+#: addons/multiple-currency/Controllers/PriceZonesController.php:877
 #, php-format
 msgid "The currency %s is already in another pricing zone."
 msgstr ""
@@ -6055,7 +6110,7 @@ msgstr ""
 
 #: addons/multiple-currency/MultipleCurrencyAddon.php:776
 #: addons/multiple-currency/MultipleCurrencyAddon.php:777
-#: includes/Helper/core.php:6772
+#: includes/Helper/core.php:6773
 msgid "Currencies"
 msgstr ""
 
@@ -6418,7 +6473,7 @@ msgstr ""
 #: addons/revenue-sharing/PostType/Withdraw.php:68
 #: addons/revenue-sharing/RevenueSharingAddon.php:406
 #: addons/revenue-sharing/RevenueSharingAddon.php:407
-#: includes/Helper/core.php:6792
+#: includes/Helper/core.php:6793
 msgid "Withdrawals"
 msgstr ""
 
@@ -6531,50 +6586,50 @@ msgstr ""
 msgid "Course not found for user."
 msgstr ""
 
-#: addons/scorm/Controllers/ScormController.php:452
-#: addons/scorm/Controllers/ScormController.php:501
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:686
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:744
+#: addons/scorm/Controllers/ScormController.php:456
+#: addons/scorm/Controllers/ScormController.php:505
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:715
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:773
 msgid "Invalid course id."
 msgstr ""
 
-#: addons/scorm/Controllers/ScormController.php:461
+#: addons/scorm/Controllers/ScormController.php:465
 msgid "Invalid SCORM package."
 msgstr ""
 
-#: addons/scorm/Controllers/ScormController.php:479
+#: addons/scorm/Controllers/ScormController.php:483
 #: includes/ScriptStyle.php:1778
 #: includes/ScriptStyle.php:1828
 msgid "Deleted successfully."
 msgstr ""
 
-#: addons/scorm/Controllers/ScormController.php:514
+#: addons/scorm/Controllers/ScormController.php:518
 msgid "Zip Extraction not supported."
 msgstr ""
 
-#: addons/scorm/Controllers/ScormController.php:529
+#: addons/scorm/Controllers/ScormController.php:533
 msgid "Imported successfully."
 msgstr ""
 
-#: addons/scorm/Controllers/ScormController.php:585
+#: addons/scorm/Controllers/ScormController.php:589
 msgid "Could not extract zip contents. Try another SCORM package"
 msgstr ""
 
-#: addons/scorm/Controllers/ScormController.php:648
+#: addons/scorm/Controllers/ScormController.php:652
 msgid "The package contains an unsafe file path."
 msgstr ""
 
 #. translators: %s is item extension.
-#: addons/scorm/Controllers/ScormController.php:667
+#: addons/scorm/Controllers/ScormController.php:671
 #, php-format
 msgid "Unacceptable files in package - \"%s\". Please add extension in Setting > Advance > SCORM > Allowed extensions."
 msgstr ""
 
-#: addons/scorm/Controllers/ScormController.php:677
+#: addons/scorm/Controllers/ScormController.php:681
 msgid "SCORM Package should contain file imsmanifest.xml"
 msgstr ""
 
-#: addons/scorm/Controllers/ScormController.php:686
+#: addons/scorm/Controllers/ScormController.php:690
 msgid "Failed to extract zip contents"
 msgstr ""
 
@@ -6941,7 +6996,7 @@ msgid "%s Course (Recurring)"
 msgstr ""
 
 #: addons/wc-integration/WcIntegrationAddon.php:1004
-#: includes/Helper/core.php:6743
+#: includes/Helper/core.php:6744
 #: assets/js/build/masteriyo-account.js:18
 #: assets/js/build/masteriyo-account.js:34
 #: assets/js/build/masteriyo-backend.js:109
@@ -7008,9 +7063,9 @@ msgid "Creating..."
 msgstr ""
 
 #: addons/wc-integration/WcIntegrationAddon.php:2129
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:340
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:423
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:430
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:348
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:431
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:438
 msgid "Failed to create course. Please try again."
 msgstr ""
 
@@ -15197,9 +15252,9 @@ msgstr ""
 #: includes/FileHandler.php:373
 #: includes/FileHandler.php:433
 #: includes/FileHandler.php:455
-#: includes/FileRestrictions/LessonVideoRestriction.php:74
-#: includes/FileRestrictions/LessonVideoRestriction.php:108
-#: includes/FileRestrictions/LessonVideoRestriction.php:126
+#: includes/FileRestrictions/LessonVideoRestriction.php:80
+#: includes/FileRestrictions/LessonVideoRestriction.php:114
+#: includes/FileRestrictions/LessonVideoRestriction.php:132
 msgid "File not found."
 msgstr ""
 
@@ -15259,10 +15314,10 @@ msgid "URL expired. Please refresh the page and try again."
 msgstr ""
 
 #: includes/AdminFileDownloadHandler.php:262
-#: includes/FileRestrictions/LessonVideoRestriction.php:139
-#: includes/FileRestrictions/LessonVideoRestriction.php:142
 #: includes/FileRestrictions/LessonVideoRestriction.php:145
 #: includes/FileRestrictions/LessonVideoRestriction.php:148
+#: includes/FileRestrictions/LessonVideoRestriction.php:151
+#: includes/FileRestrictions/LessonVideoRestriction.php:154
 msgid "Invalid URL."
 msgstr ""
 
@@ -15390,9 +15445,9 @@ msgid "Country is required."
 msgstr ""
 
 #: includes/AjaxHandlers/ClearMasteriyoUserSessionAjaxHandler.php:60
-#: includes/Repository/UserRepository.php:215
+#: includes/Repository/UserRepository.php:216
 #: includes/RestApi/Controllers/Version1/RestAuthController.php:232
-#: includes/RestApi/Controllers/Version1/RestAuthController.php:277
+#: includes/RestApi/Controllers/Version1/RestAuthController.php:278
 msgid "Invalid user."
 msgstr ""
 
@@ -15402,7 +15457,7 @@ msgstr ""
 
 #: includes/AjaxHandlers/CohortAjaxHandler.php:70
 #: includes/AjaxHandlers/CoursePasswordProtectionHandler.php:71
-#: includes/RestApi/Controllers/Version1/CoursesController.php:1648
+#: includes/RestApi/Controllers/Version1/CoursesController.php:1657
 msgid "Invalid Course ID."
 msgstr ""
 
@@ -15419,7 +15474,7 @@ msgid "Password is incorrect."
 msgstr ""
 
 #: includes/AjaxHandlers/CoursePasswordProtectionHandler.php:117
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:217
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:219
 #: includes/FormHandler/PasswordResetFormHandler.php:118
 #: includes/FormHandler/RegistrationFormHandler.php:183
 #: assets/js/build/masteriyo-account.js:21
@@ -15531,7 +15586,7 @@ msgid "No pages specified."
 msgstr ""
 
 #: includes/AjaxHandlers/SetupPagesAjaxHandler.php:80
-#: includes/Helper/core.php:7015
+#: includes/Helper/core.php:7016
 msgid "Pages set up successfully."
 msgstr ""
 
@@ -15654,20 +15709,20 @@ msgstr ""
 #: includes/Checkout.php:435
 #: includes/FormHandler/RequestPasswordResetFormHandler.php:72
 #: includes/FormHandler/RequestPasswordResetFormHandler.php:94
-#: includes/Helper/core.php:2706
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1194
+#: includes/Helper/core.php:2713
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1226
 msgid "Invalid username or email"
 msgstr ""
 
 #: includes/Checkout.php:440
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:175
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:177
 #: includes/FormHandler/RegistrationFormHandler.php:137
 #: includes/Masteriyo.php:762
 msgid "An email has been sent to your inbox. Please confirm your email before logging in."
 msgstr ""
 
 #: includes/Checkout.php:444
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:173
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:175
 #: includes/FormHandler/RegistrationFormHandler.php:135
 msgid "Your account was created successfully and a password has been sent to your email address."
 msgstr ""
@@ -15717,7 +15772,7 @@ msgid "%1$s is not valid. Please enter one of the following: %2$s"
 msgstr ""
 
 #: includes/Checkout.php:700
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:231
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:233
 #: includes/FormHandler/RegistrationFormHandler.php:197
 msgid "Please check the privacy policy checkbox to proceed."
 msgstr ""
@@ -16221,7 +16276,7 @@ msgid "Another lesson"
 msgstr ""
 
 #. translators: %s: $key Key to check
-#: includes/Database/Model.php:812
+#: includes/Database/Model.php:817
 #, php-format
 msgid "Generic add/update/get meta methods should not be used for internal meta data, including \"%s\". Use getters and setters."
 msgstr ""
@@ -16591,13 +16646,13 @@ msgid "Unable to retrieve file modification time"
 msgstr ""
 
 #: includes/FileRestrictions/LessonVideoRestriction.php:47
-#: includes/FileRestrictions/LessonVideoRestriction.php:62
+#: includes/FileRestrictions/LessonVideoRestriction.php:54
 msgid "You are not allowed to access this file."
 msgstr ""
 
 #: includes/FormHandler/ChangePasswordFormHandler.php:43
 #: includes/FormHandler/ChangePasswordFormHandler.php:140
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:301
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:303
 #: includes/FormHandler/PasswordResetFormHandler.php:47
 #: includes/FormHandler/PasswordResetFormHandler.php:203
 #: includes/FormHandler/RegistrationFormHandler.php:54
@@ -16609,7 +16664,7 @@ msgstr ""
 #: includes/FormHandler/ChangePasswordFormHandler.php:47
 #: includes/FormHandler/ChangePasswordFormHandler.php:144
 #: includes/FormHandler/InstructorRegistrationFormHandler.php:96
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:304
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:306
 #: includes/FormHandler/PasswordResetFormHandler.php:51
 #: includes/FormHandler/PasswordResetFormHandler.php:206
 #: includes/FormHandler/RegistrationFormHandler.php:58
@@ -16663,44 +16718,44 @@ msgstr ""
 msgid "Your instructor application has been submitted for review."
 msgstr ""
 
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:177
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:179
 #: includes/FormHandler/RegistrationFormHandler.php:139
 msgid "Your account has been created successfully."
 msgstr ""
 
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:196
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:198
 #: includes/FormHandler/RegistrationFormHandler.php:162
 msgid "Username is required."
 msgstr ""
 
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:200
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:202
 #: includes/FormHandler/RegistrationFormHandler.php:166
 #: assets/js/build/masteriyo-backend.js:242
 msgid "Email is required."
 msgstr ""
 
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:204
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:206
 #: includes/FormHandler/RegistrationFormHandler.php:170
 msgid "Email is invalid."
 msgstr ""
 
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:208
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:210
 #: includes/FormHandler/RegistrationFormHandler.php:174
 msgid "First name is required."
 msgstr ""
 
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:212
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:214
 #: includes/FormHandler/RegistrationFormHandler.php:178
 msgid "Last name is required."
 msgstr ""
 
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:221
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:223
 #: includes/FormHandler/PasswordResetFormHandler.php:121
 #: includes/FormHandler/RegistrationFormHandler.php:187
 msgid "Confirm password is required..."
 msgstr ""
 
-#: includes/FormHandler/InstructorRegistrationFormHandler.php:225
+#: includes/FormHandler/InstructorRegistrationFormHandler.php:227
 #: includes/FormHandler/PasswordResetFormHandler.php:124
 #: includes/FormHandler/RegistrationFormHandler.php:191
 #: assets/js/build/masteriyo-account.js:39
@@ -16712,7 +16767,7 @@ msgid "Your password has been reset successfully."
 msgstr ""
 
 #: includes/FormHandler/PasswordResetFormHandler.php:60
-#: includes/RestApi/Controllers/Version1/UsersController.php:2353
+#: includes/RestApi/Controllers/Version1/UsersController.php:2378
 msgid "New password cannot be the same as the old password."
 msgstr ""
 
@@ -17785,60 +17840,61 @@ msgstr ""
 msgid "Please enter an account password."
 msgstr ""
 
-#: includes/Helper/core.php:2700
+#: includes/Helper/core.php:2686
+#: includes/Helper/core.php:2707
 msgid "Registration failed."
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/Helper/core.php:3075
+#: includes/Helper/core.php:3082
 #, php-format
 msgid "%s Courses Page"
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/Helper/core.php:3083
+#: includes/Helper/core.php:3090
 #, php-format
 msgid "%s Account Page"
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/Helper/core.php:3091
+#: includes/Helper/core.php:3098
 #, php-format
 msgid "%s Checkout Page"
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/Helper/core.php:3099
+#: includes/Helper/core.php:3106
 #, php-format
 msgid "%s Learn Page"
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/Helper/core.php:3107
+#: includes/Helper/core.php:3114
 #, php-format
 msgid "%s Instructor Registration Page"
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/Helper/core.php:3115
+#: includes/Helper/core.php:3122
 #, php-format
 msgid "%s Instructors List Page"
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/Helper/core.php:3123
+#: includes/Helper/core.php:3130
 #, php-format
 msgid "%s Course Bundles Page"
 msgstr ""
 
-#: includes/Helper/core.php:3598
-#: includes/Helper/core.php:3626
+#: includes/Helper/core.php:3605
+#: includes/Helper/core.php:3633
 #: assets/js/build/masteriyo-backend.js:212
 #: assets/js/build/masteriyo-backend.js:215
 msgid "Self Hosted"
 msgstr ""
 
-#: includes/Helper/core.php:3599
+#: includes/Helper/core.php:3606
 #: assets/js/build/masteriyo-backend.js:163
 #: assets/js/build/masteriyo-backend.js:212
 #: assets/js/build/masteriyo-backend.js:215
@@ -17846,43 +17902,43 @@ msgstr ""
 msgid "YouTube"
 msgstr ""
 
-#: includes/Helper/core.php:3600
+#: includes/Helper/core.php:3607
 #: assets/js/build/masteriyo-backend.js:163
 #: assets/js/build/masteriyo-backend.js:215
 msgid "Vimeo"
 msgstr ""
 
-#: includes/Helper/core.php:3601
+#: includes/Helper/core.php:3608
 #: assets/js/build/masteriyo-backend.js:215
 msgid "Embed Video"
 msgstr ""
 
-#: includes/Helper/core.php:3602
+#: includes/Helper/core.php:3609
 msgid "Live Stream"
 msgstr ""
 
-#: includes/Helper/core.php:3603
+#: includes/Helper/core.php:3610
 msgid "External"
 msgstr ""
 
-#: includes/Helper/core.php:3627
+#: includes/Helper/core.php:3634
 #: assets/js/build/masteriyo-backend.js:212
 msgid "Embed Audio"
 msgstr ""
 
-#: includes/Helper/core.php:3628
+#: includes/Helper/core.php:3635
 #: assets/js/build/masteriyo-backend.js:212
 #: assets/js/build/masteriyo-backend.js:215
 msgid "External URL"
 msgstr ""
 
 #. translators: %s: Class
-#: includes/Helper/core.php:6533
+#: includes/Helper/core.php:6534
 #, php-format
 msgid "The class <code>%s</code> provided by masteriyo_logging_class filter must implement <code>Logger</code>."
 msgstr ""
 
-#: includes/Helper/core.php:6721
+#: includes/Helper/core.php:6722
 #: assets/js/build/masteriyo-account.js:18
 #: assets/js/build/masteriyo-backend.js:4
 #: assets/js/build/masteriyo-backend.js:85
@@ -17892,12 +17948,12 @@ msgstr ""
 msgid "Assignments"
 msgstr ""
 
-#: includes/Helper/core.php:6726
+#: includes/Helper/core.php:6727
 #: assets/js/build/masteriyo-backend.js:88
 msgid "Coupons"
 msgstr ""
 
-#: includes/Helper/core.php:6761
+#: includes/Helper/core.php:6762
 #: assets/js/build/masteriyo-account.js:18
 #: assets/js/build/masteriyo-backend.js:4
 #: assets/js/build/masteriyo-backend.js:88
@@ -17906,11 +17962,11 @@ msgstr ""
 msgid "Gradebook"
 msgstr ""
 
-#: includes/Helper/core.php:6778
+#: includes/Helper/core.php:6779
 msgid "Zapier"
 msgstr ""
 
-#: includes/Helper/core.php:6783
+#: includes/Helper/core.php:6784
 #: assets/js/build/masteriyo-account.js:18
 #: assets/js/build/masteriyo-account.js:21
 #: assets/js/build/masteriyo-backend.js:88
@@ -17919,7 +17975,7 @@ msgid "Zoom"
 msgstr ""
 
 #. translators: 1: Notice title, 2: Number of missing pages, 3: List of missing pages
-#: includes/Helper/core.php:6964
+#: includes/Helper/core.php:6965
 #, php-format
 msgid "%1$s %2$d page is missing: %3$s."
 msgid_plural "%1$s %2$d pages are missing: %3$s."
@@ -17927,45 +17983,45 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: "click here" link text
-#: includes/Helper/core.php:6978
+#: includes/Helper/core.php:6979
 #, php-format
 msgid "Please configure it, or <a href=\"#\" id=\"masteriyo-setup-pages\" class=\"masteriyo-notice-link\">%s</a> to set it up automatically."
 msgstr ""
 
-#: includes/Helper/core.php:6979
-#: includes/Helper/core.php:6989
+#: includes/Helper/core.php:6980
+#: includes/Helper/core.php:6990
 #: assets/js/build/masteriyo-backend.js:169
 msgid "click here"
 msgstr ""
 
 #. translators: 1: Onboarding URL, 2: "click here" link text
-#: includes/Helper/core.php:6984
+#: includes/Helper/core.php:6985
 #, php-format
 msgid "Missing required setup. <a class=\"masteriyo-onboarding-notice-link\" href=\"%1$s\">Complete the onboarding process</a> (recommended) or <a class=\"masteriyo-onboarding-notice-link\" href=\"#\" id=\"masteriyo-setup-pages\">%2$s</a> to automatically create the missing pages."
 msgstr ""
 
-#: includes/Helper/core.php:7013
+#: includes/Helper/core.php:7014
 msgid "Setting up..."
 msgstr ""
 
-#: includes/Helper/core.php:7014
+#: includes/Helper/core.php:7015
 msgid "Failed to set up. Retry?"
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/Helper/core.php:7112
+#: includes/Helper/core.php:7113
 #, php-format
 msgid "%s is finishing a database update for enrollments. This runs a little at a time in the background and needs no action."
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/Helper/core.php:7115
+#: includes/Helper/core.php:7116
 #, php-format
 msgid "%s could not finish a database update for enrollments: the duplicate-prevention index was not created. Duplicate enrollment protection is not yet active. Contact support if this persists."
 msgstr ""
 
 #. translators: %1$s: the product's name, %2$s: URL, %3$s: onboarding step name.
-#: includes/Helper/core.php:7421
+#: includes/Helper/core.php:7422
 #, php-format
 msgid "Please complete the %1$s onboarding process. <a href=\"%2$s\">Continue with %3$s step</a>"
 msgstr ""
@@ -17985,7 +18041,7 @@ msgid "Unable to complete course items."
 msgstr ""
 
 #: includes/Helper/course-progress.php:427
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:702
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:731
 msgid "User course not found."
 msgstr ""
 
@@ -18480,47 +18536,47 @@ msgstr ""
 msgid "Import in progress. Please wait..."
 msgstr ""
 
-#: includes/Importer/CourseImporter.php:252
+#: includes/Importer/CourseImporter.php:253
 msgid "Failed to upload file. Invalid upload response."
 msgstr ""
 
-#: includes/Importer/CourseImporter.php:427
+#: includes/Importer/CourseImporter.php:428
 msgid "The attachment file type is not allowed for import."
 msgstr ""
 
-#: includes/Importer/CourseImporter.php:464
+#: includes/Importer/CourseImporter.php:465
 msgid "Only public http and https attachment URLs can be imported."
 msgstr ""
 
-#: includes/Importer/CourseImporter.php:473
+#: includes/Importer/CourseImporter.php:474
 msgid "Attachment URLs pointing to a private or reserved address cannot be imported."
 msgstr ""
 
-#: includes/Importer/CourseImporter.php:585
+#: includes/Importer/CourseImporter.php:586
 msgid "The attachment URL redirected too many times."
 msgstr ""
 
-#: includes/Importer/CourseImporter.php:613
+#: includes/Importer/CourseImporter.php:614
 msgid "WordPress Filesystem API is not initialized."
 msgstr ""
 
 #. translators: %d: HTTP response code
-#: includes/Importer/CourseImporter.php:635
+#: includes/Importer/CourseImporter.php:636
 #, php-format
 msgid "Remote server returned error response: %d"
 msgstr ""
 
-#: includes/Importer/CourseImporter.php:646
+#: includes/Importer/CourseImporter.php:647
 #: includes/StarterTemplates/Importers/WXRImporter/WXRImporter.php:1509
 msgid "Remote file is incorrect size"
 msgstr ""
 
-#: includes/Importer/CourseImporter.php:651
+#: includes/Importer/CourseImporter.php:652
 #: includes/StarterTemplates/Importers/WXRImporter/WXRImporter.php:1514
 msgid "Zero size file downloaded"
 msgstr ""
 
-#: includes/Importer/CourseImporter.php:662
+#: includes/Importer/CourseImporter.php:663
 msgid "The downloaded attachment does not match its file type."
 msgstr ""
 
@@ -18551,7 +18607,7 @@ msgid "Importing courses failed. See Masteriyo → Tools → Logs for details."
 msgstr ""
 
 #: includes/Importer/SiteImporter.php:292
-#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:454
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:470
 msgid "Invalid import file structure."
 msgstr ""
 
@@ -19718,9 +19774,11 @@ msgid "You must be logged in to download orders."
 msgstr ""
 
 #: includes/Providers/OrderServiceProvider.php:218
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:622
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:674
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:736
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:609
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:619
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:680
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:737
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:758
 msgid "Invalid order ID."
 msgstr ""
 
@@ -19870,7 +19928,7 @@ msgstr ""
 msgid "Changes"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CommentsController.php:617
+#: includes/RestApi/Controllers/Version1/CommentsController.php:629
 msgid "Invalid comment type"
 msgstr ""
 
@@ -19882,148 +19940,166 @@ msgstr ""
 msgid "The specified course does not exist."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:237
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:236
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:242
 msgid "The specified lesson does not exist."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:267
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:247
+msgid "The lesson does not belong to this course."
+msgstr ""
+
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:279
 msgid "Video meta information has been successfully created."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:300
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:312
 msgid "Course progress not found. Please start the course first."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:336
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:348
 msgid "Unable to create a new lesson activity."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1081
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:946
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:867
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1148
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:950
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:882
 msgid "User ID is invalid."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1091
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:960
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1158
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:964
 msgid "Student cannot access other's course progress."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1121
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:1002
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:908
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:917
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1188
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:1006
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:923
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:932
 msgid "Course ID is invalid."
 msgstr ""
 
 #. translators: %s: missing parameter name(s)
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1152
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1219
 #, php-format
 msgctxt "REST API missing parameters"
 msgid "Missing parameter(s): %s"
 msgstr ""
 
 #. translators: %s: item type
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1167
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1234
 #, php-format
 msgid "Missing parameter(s): %s"
 msgstr ""
 
 #. translators: %s: item type
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1176
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1194
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1243
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1261
 #, php-format
 msgid "Invalid parameter(s): %s"
 msgstr ""
 
 #. translators: %s: item types
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1182
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1249
 #, php-format
 msgid "item_type is not of type %s"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1198
+#: includes/RestApi/Controllers/Version1/CourseProgressController.php:1265
 msgid "completed is not of type boolean"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:708
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:704
 msgid "Please sign in to record your progress."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:760
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:756
 msgid "This item does not belong to a course."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:768
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:764
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:855
 msgid "This item does not belong to that course."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:1026
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:1030
 msgid "Invalid item ID."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:1119
+#: includes/RestApi/Controllers/Version1/CourseProgressItemsController.php:1123
 msgid "Course progress item ID is invalid."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:765
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:762
 msgid "You must be logged in to ask question."
 msgstr ""
 
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:884
+msgid "Sorry, you can only post as yourself."
+msgstr ""
+
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:892
+msgid "Sorry, you cannot post in this course."
+msgstr ""
+
+#: includes/RestApi/Controllers/Version1/CourseQuestionAnswersController.php:1180
+msgid "The question does not belong to this course."
+msgstr ""
+
 #. translators: %s: REST API parameter name
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:540
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:572
 #, php-format
 msgid "%s is required."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:865
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:903
 msgid "Sorry, you can only create review for published courses."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:877
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1095
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:915
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1149
 msgid "Sorry, rating cannot be zero or less."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:897
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:935
 msgid "Sorry, you are not allowed to create course reviews."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:907
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:945
 msgid "Sorry , course reviews are currently disabled."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:917
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1125
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:861
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:955
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1167
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:911
 msgid "Sorry, author ID cannot be empty or zero."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:927
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:965
 msgid "Sorry, you are not allowed to create course reviews for others."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:937
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:975
 msgid "Course reviews are not allowed for this course."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:947
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:985
 msgid "You must be enrolled in this course to create a review. Please enroll in the course first."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:957
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:995
 msgid "Sorry, you cannot create review for your own course."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:973
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1011
 msgid "Your review is pending approval."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:981
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1019
 msgid "You have already reviewed this course."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1136
+#: includes/RestApi/Controllers/Version1/CourseReviewsController.php:1190
 msgid "Sorry, you cannot move a review to another course."
 msgstr ""
 
@@ -20085,39 +20161,43 @@ msgid "Error retrieving import status. Try again later."
 msgstr ""
 
 #. translators: %s: Class method name.
-#: includes/RestApi/Controllers/Version1/CrudController.php:64
-#: includes/RestApi/Controllers/Version1/CrudController.php:94
-#: includes/RestApi/Controllers/Version1/CrudController.php:109
-#: includes/RestApi/Controllers/Version1/CrudController.php:849
+#: includes/RestApi/Controllers/Version1/CrudController.php:65
+#: includes/RestApi/Controllers/Version1/CrudController.php:95
+#: includes/RestApi/Controllers/Version1/CrudController.php:110
+#: includes/RestApi/Controllers/Version1/CrudController.php:938
 #: includes/Taxonomy/Taxonomy.php:189
 #, php-format
 msgid "Method '%s' not implemented. Must be overridden in subclass."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/CrudController.php:165
+#: includes/RestApi/Controllers/Version1/CrudController.php:172
 msgid "Failed to read an object!"
 msgstr ""
 
+#: includes/RestApi/Controllers/Version1/CrudController.php:208
+msgid "Sorry, you are not allowed to set this meta key."
+msgstr ""
+
 #. translators: %s: post type
-#: includes/RestApi/Controllers/Version1/CrudController.php:188
+#: includes/RestApi/Controllers/Version1/CrudController.php:270
 #, php-format
 msgid "Cannot create existing %s."
 msgstr ""
 
 #. translators: %s: post type
-#: includes/RestApi/Controllers/Version1/CrudController.php:624
+#: includes/RestApi/Controllers/Version1/CrudController.php:713
 #, php-format
 msgid "The %s does not support trashing."
 msgstr ""
 
 #. translators: %s: post type
-#: includes/RestApi/Controllers/Version1/CrudController.php:631
+#: includes/RestApi/Controllers/Version1/CrudController.php:720
 #, php-format
 msgid "The %s has already been deleted."
 msgstr ""
 
 #. translators: %s: post type
-#: includes/RestApi/Controllers/Version1/CrudController.php:642
+#: includes/RestApi/Controllers/Version1/CrudController.php:731
 #, php-format
 msgid "The %s cannot be deleted."
 msgstr ""
@@ -20189,63 +20269,71 @@ msgid "Error reported successfully."
 msgstr ""
 
 #: includes/RestApi/Controllers/Version1/InstructorsController.php:211
-#: includes/RestApi/Controllers/Version1/UsersController.php:2205
+#: includes/RestApi/Controllers/Version1/UsersController.php:2230
 msgid "Sorry, you are not allowed to change roles."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:991
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1074
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1652
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1018
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1110
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1289
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1672
 msgid "Invalid lesson ID."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1084
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1126
 msgid "Sorry, you can only create review for published lessons."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1105
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1147
 msgid "Sorry, you are not allowed to lesson reviews."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1115
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1157
 msgid "Sorry , lesson reviews are currently disabled."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1135
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1177
 msgid "Sorry, you are not allowed to create lesson reviews for others."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1145
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1187
 msgid "Sorry, you cannot create review for your own lesson."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1285
+#: includes/RestApi/Controllers/Version1/LessonReviewsController.php:1344
 msgid "Sorry, you cannot move a review to another lesson."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonsController.php:332
+#: includes/RestApi/Controllers/Version1/LessonsController.php:336
 msgid "No lesson was selected."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1594
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1598
 msgid "Register and enroll to access download materials."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1596
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1600
 msgid "Log in and enroll to access download materials."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1600
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1604
 msgid "Purchase this course to access download materials."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1603
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1607
 msgid "Enroll in this course to access download materials."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/LessonsController.php:1621
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1625
 #: includes/RestApi/Controllers/Version1/SectionsController.php:534
 msgid "Invalid Course ID"
+msgstr ""
+
+#: includes/RestApi/Controllers/Version1/LessonsController.php:1643
+#: includes/RestApi/Controllers/Version1/PostsController.php:470
+#: includes/RestApi/Controllers/Version1/QuizesController.php:1689
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:353
+msgid "The section does not belong to this course."
 msgstr ""
 
 #: includes/RestApi/Controllers/Version1/LogsController.php:391
@@ -20318,52 +20406,57 @@ msgid "Choose how learners will get access before submitting this step."
 msgstr ""
 
 #: includes/RestApi/Controllers/Version1/OpenAIController.php:189
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1441
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1199
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1572
 #: includes/RestApi/Controllers/Version1/QuizesController.php:264
 #: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:269
 msgid "Invalid quiz ID."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:200
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:205
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:216
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:246
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:195
+msgid "Sorry, you are not allowed to add questions to this quiz."
+msgstr ""
+
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:208
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:213
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:224
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:254
 msgid "Failed to create question(s). Please try again."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:252
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:260
 msgid "Question(s) generated. Review them before adding to the quiz."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:276
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:284
 msgid "Question(s) created successfully."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:288
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:300
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:296
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:308
 msgid "Failed to generate the content. Please try again."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:295
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:303
 #: assets/js/build/masteriyo-backend.js:52
 msgid "Content created successfully."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:343
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:351
 #: assets/js/build/masteriyo-backend.js:142
 msgid "Course outline created successfully."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:374
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:382
 msgid "Course outline created successfully. Additional course content is being created in the background. This may take some time, please be patient."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OpenAIController.php:477
+#: includes/RestApi/Controllers/Version1/OpenAIController.php:485
 msgid "You have exceeded your OpenAI quota. Please check your API usage and try again later."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:525
-#: includes/RestApi/Controllers/Version1/OrderItemsController.php:567
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:561
+#: includes/RestApi/Controllers/Version1/OrderItemsController.php:806
 msgid "Could not read the order object."
 msgstr ""
 
@@ -20371,106 +20464,115 @@ msgstr ""
 msgid "Sorry, you are not allowed to change the owner of the order."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1293
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1299
 msgid "Customer ID is invalid."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1360
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1366
 msgid "Order item ID provided is not associated with order."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1402
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1408
 msgid "Course ID or SKU is required."
 msgstr ""
 
 #. translators: %s: list of error messages
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1730
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1736
 #, php-format
 msgctxt "enrollment import failure message"
 msgid "Enrollments import failed. No enrollments were created. Errors: %s"
 msgstr ""
 
 #. translators: %1$d: number of successful enrollments, %2$d: number of failed enrollments, %3$s: error messages
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1749
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1755
 #, php-format
 msgctxt "enrollment import partial success message"
 msgid "Enrollments import partially completed. %1$d successful, %2$d failed. Errors: %3$s"
 msgstr ""
 
 #. translators: %d: number of enrollments created
-#: includes/RestApi/Controllers/Version1/OrdersController.php:1761
+#: includes/RestApi/Controllers/Version1/OrdersController.php:1767
 #, php-format
 msgctxt "enrollment import success message"
 msgid "Enrollments import completed successfully. %d enrollments created."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/PostsController.php:349
+#: includes/RestApi/Controllers/Version1/PostsController.php:373
 msgid "Sorry, you cannot list resources with this status."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/PostsController.php:799
+#: includes/RestApi/Controllers/Version1/PostsController.php:444
+msgid "Sorry, you are not allowed to create resources in this course."
+msgstr ""
+
+#: includes/RestApi/Controllers/Version1/PostsController.php:887
 msgid "Untitled"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/PostsController.php:973
+#: includes/RestApi/Controllers/Version1/PostsController.php:1065
 msgid "Sorry, you are not allowed to clone resources."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:306
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:307
 msgid "The answer is correct."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:307
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:308
 msgid "The answer is incorrect."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1352
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1128
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1477
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:881
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:982
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1047
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1057
+msgid "Invalid quiz ID"
+msgstr ""
+
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1457
 #: assets/js/build/masteriyo-backend.js:66
 #: assets/js/build/masteriyo-backend.js:68
 msgid "Invalid request"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1387
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:883
-msgid "Invalid quiz ID"
-msgstr ""
-
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1557
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1661
 msgid "Invalid question IDs or quiz ID."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuestionsController.php:1587
+#: includes/RestApi/Controllers/Version1/QuestionsController.php:1691
 msgid "No valid questions were updated."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:773
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:863
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:778
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:868
 msgid "No answers in this quiz attempt."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:792
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:886
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:797
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:891
 msgid "Invalid answer ID"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1293
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1366
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1365
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1497
 msgid "Sorry, your account has not been approved."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1328
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1396
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1459
 msgid "Quiz does not exist."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1376
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1507
 msgid "Sorry, you are not allowed to create resource for others."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1473
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1604
 msgid "Last quiz attempt not found."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1617
+#: includes/RestApi/Controllers/Version1/QuizAttemptsController.php:1748
 msgid "Authentication required."
 msgstr ""
 
@@ -20514,19 +20616,19 @@ msgstr ""
 msgid "You are not allowed to read other's quiz attempts"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:851
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:901
 msgid "Sorry, you are not allowed to create quiz reviews."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:871
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:921
 msgid "Sorry, you are not allowed to create quiz reviews for others."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:893
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:931
 msgid "Sorry, you cannot create review for your own quiz."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1034
+#: includes/RestApi/Controllers/Version1/QuizReviewsController.php:1109
 msgid "Sorry, you cannot move a review to another quiz."
 msgstr ""
 
@@ -20540,77 +20642,81 @@ msgstr ""
 msgid "Sorry, you are not allowed to export this quiz."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:390
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:361
+msgid "Sorry, you are not allowed to import into this course."
+msgstr ""
+
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:406
 #: assets/js/build/masteriyo-backend.js:126
 msgid "Quiz imported successfully."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:409
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:425
 msgid "Filesystem initialization failed."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:429
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:445
 msgid "Invalid or unreadable JSON file."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:527
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:543
 msgid "Invalid section ID."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:548
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:564
 msgid "No quiz found in the import file."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:556
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:572
 msgid "You can only import one quiz at a time."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:579
+#: includes/RestApi/Controllers/Version1/QuizzesImportExportController.php:595
 msgid "Invalid quiz data."
 msgstr ""
 
 #: includes/RestApi/Controllers/Version1/RestAuthController.php:162
 #: includes/RestApi/Controllers/Version1/SiteImportExportController.php:145
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:454
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:476
 msgid "Sorry, you are not allowed to perform this action."
 msgstr ""
 
 #: includes/RestApi/Controllers/Version1/RestAuthController.php:238
-#: includes/RestApi/Controllers/Version1/RestAuthController.php:293
+#: includes/RestApi/Controllers/Version1/RestAuthController.php:294
 msgid "Invalid permissions."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/RestAuthController.php:260
+#: includes/RestApi/Controllers/Version1/RestAuthController.php:261
 msgid "Failed to create API key."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/RestAuthController.php:281
-#: includes/RestApi/Controllers/Version1/RestAuthController.php:338
+#: includes/RestApi/Controllers/Version1/RestAuthController.php:282
+#: includes/RestApi/Controllers/Version1/RestAuthController.php:330
 msgid "Invalid API key secret."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/RestAuthController.php:287
+#: includes/RestApi/Controllers/Version1/RestAuthController.php:288
 msgid "Could not update API key secret."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/RestAuthController.php:324
+#: includes/RestApi/Controllers/Version1/RestAuthController.php:316
 msgid "Sorry, an error occurred while updating the API key secret."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/RestAuthController.php:355
+#: includes/RestApi/Controllers/Version1/RestAuthController.php:347
 msgid "Could not delete API key secret."
 msgstr ""
 
 #. translators: %s: items limit
-#: includes/RestApi/Controllers/Version1/RestController.php:212
+#: includes/RestApi/Controllers/Version1/RestController.php:222
 #, php-format
 msgid "Unable to accept more than %s items for this request."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/RestController.php:364
-#: includes/RestApi/Controllers/Version1/RestController.php:382
-#: includes/RestApi/Controllers/Version1/RestController.php:405
-#: includes/RestApi/Controllers/Version1/RestController.php:448
+#: includes/RestApi/Controllers/Version1/RestController.php:374
+#: includes/RestApi/Controllers/Version1/RestController.php:392
+#: includes/RestApi/Controllers/Version1/RestController.php:415
+#: includes/RestApi/Controllers/Version1/RestController.php:458
 msgid "An invalid setting value was passed."
 msgstr ""
 
@@ -20633,6 +20739,10 @@ msgstr ""
 
 #: includes/RestApi/Controllers/Version1/RestTermsController.php:403
 msgid "Resource does not exist."
+msgstr ""
+
+#: includes/RestApi/Controllers/Version1/SectionsController.php:553
+msgid "The parent must be the course."
 msgstr ""
 
 #. translators: %s: the page settings, e.g. "Account, Checkout"
@@ -20677,16 +20787,16 @@ msgstr ""
 msgid "Invalid email ID format."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:626
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:629
 msgid "User is already enrolled in the course."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:684
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:696
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:687
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:703
 msgid "Sorry, you cannot read this resource."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UserCoursesController.php:877
+#: includes/RestApi/Controllers/Version1/UserCoursesController.php:892
 msgid "User cannot access other's course progress."
 msgstr ""
 
@@ -20720,55 +20830,55 @@ msgstr ""
 msgid "Your instructor application is already pending review."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:1984
+#: includes/RestApi/Controllers/Version1/UsersController.php:2005
 msgid "Sorry, you cannot delete yourself."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:2195
+#: includes/RestApi/Controllers/Version1/UsersController.php:2220
 msgid "Sorry, invalid old password."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:2217
+#: includes/RestApi/Controllers/Version1/UsersController.php:2242
 msgid "Sorry, you are not allowed to change the user status."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:2285
+#: includes/RestApi/Controllers/Version1/UsersController.php:2310
 msgid "Confirm Your Email Change"
 msgstr ""
 
 #. translators: %s: user email
-#: includes/RestApi/Controllers/Version1/UsersController.php:2289
+#: includes/RestApi/Controllers/Version1/UsersController.php:2314
 #, php-format
 msgid "You requested to change your email to <strong>%s</strong>. Please confirm this change by clicking the link below:"
 msgstr ""
 
 #. translators: %s: user email
-#: includes/RestApi/Controllers/Version1/UsersController.php:2301
+#: includes/RestApi/Controllers/Version1/UsersController.php:2326
 #, php-format
 msgid "Your email address has not been updated yet. Please check your inbox at %s for a confirmation email."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:2311
+#: includes/RestApi/Controllers/Version1/UsersController.php:2336
 msgid "There was an error sending the confirmation email. Please try again."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:2343
+#: includes/RestApi/Controllers/Version1/UsersController.php:2368
 msgid "Current password is required."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:2363
+#: includes/RestApi/Controllers/Version1/UsersController.php:2388
 msgid "Old password does not match. Please verify your current password and try again."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:2373
+#: includes/RestApi/Controllers/Version1/UsersController.php:2398
 msgid "New password and its confirmation do not match. Please retype them and try again."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:2445
+#: includes/RestApi/Controllers/Version1/UsersController.php:2470
 msgid "Sorry, you are not allowed to remove your own administrative access."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/UsersController.php:2465
+#: includes/RestApi/Controllers/Version1/UsersController.php:2490
 msgid "No QR code available. Please generate one first."
 msgstr ""
 
@@ -20827,116 +20937,116 @@ msgstr ""
 msgid "Sorry, you are not allowed to read this resource."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:424
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:423
 msgid "A webhook token is required."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:488
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:510
 msgid "Sorry, you are not approved to make changes in this course."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:614
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:643
 msgid "Missing required parameter: course_id"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:625
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:654
 msgid "Missing required parameter: user_id"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:639
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:668
 msgid "Invalid course_id or user_id values."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:661
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:690
 msgid "Course completed successfully."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:693
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:754
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:722
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:783
 msgid "Invalid student id."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:716
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:745
 msgid "User unenrolled successfully"
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:765
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:794
 msgid "No user with that id is enrolled in this course."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:776
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:932
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:805
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:966
 msgid "No course progress found for the student."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:787
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:816
 msgid "Progress reset successfully."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:866
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:900
 msgid "Please provide lesson_id, user_id, and course_id."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:892
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:926
 msgid "The specified lesson could not be found. Please provide a valid lesson id."
 msgstr ""
 
 #. translators: %s: the product's name
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:898
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:932
 #, php-format
 msgid "The specified user could not be found in the database. Please register as a %s student before proceeding."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:905
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1048
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:939
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1082
 msgid "The specified course could not be found."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:968
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1002
 msgid "Lesson already completed."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1038
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1072
 msgid "Please provide user_id and course_id."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1055
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1089
 msgid "The enrollment limit has been reached."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1061
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1095
 msgid "The specified user could not be found."
 msgstr ""
 
 #. translators: %s: user->get_username() type
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1091
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1125
 #, php-format
 msgid "User %s enrolled successfully."
 msgstr ""
 
 #. translators: %s: user->get_username()
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1099
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1133
 #, php-format
 msgid "User %s is already enrolled in this course."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1116
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1150
 msgid "Email is required to create a user."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1123
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1157
 msgid "Invalid email format. Please enter a valid email address."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1130
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1164
 msgid "username is not a valid key. Please use user_name as key instead."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1153
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1187
 msgid "User is already registered."
 msgstr ""
 
-#: includes/RestApi/Controllers/Version1/WebhooksController.php:1200
+#: includes/RestApi/Controllers/Version1/WebhooksController.php:1232
 msgid "User created successfully."
 msgstr ""
 
@@ -20966,19 +21076,27 @@ msgstr ""
 msgid "Could not schedule the sample course import. Please try again."
 msgstr ""
 
-#: includes/RestAPIAuth.php:143
+#: includes/RestAPIAuth.php:199
 msgid "Masteriyo API. Use a API key in the username field and a API secret in the password field."
 msgstr ""
 
-#: includes/RestAPIAuth.php:187
+#: includes/RestAPIAuth.php:225
+msgid "The API key provided can only be used with Masteriyo routes."
+msgstr ""
+
+#: includes/RestAPIAuth.php:229
+msgid "This route cannot be used with an API key."
+msgstr ""
+
+#: includes/RestAPIAuth.php:565
 msgid "The API key provided does not have read permissions."
 msgstr ""
 
-#: includes/RestAPIAuth.php:195
+#: includes/RestAPIAuth.php:573
 msgid "The API key provided does not have write permissions."
 msgstr ""
 
-#: includes/RestAPIAuth.php:202
+#: includes/RestAPIAuth.php:580
 msgid "Unknown request method."
 msgstr ""
 
@@ -21792,6 +21910,10 @@ msgstr ""
 
 #: includes/Template.php:151
 msgid "action_args should not be overwritten when calling get_template."
+msgstr ""
+
+#: includes/Traits/ReviewParent.php:48
+msgid "The review you reply to does not exist here."
 msgstr ""
 
 #: includes/UserVerification.php:82
@@ -27229,6 +27351,7 @@ msgstr ""
 
 #: assets/js/build/masteriyo-backend.js:29
 #: assets/js/build/masteriyo-backend.js:169
+#: assets/js/build/masteriyo-backend.js:233
 msgid "Copy"
 msgstr ""
 
@@ -35748,15 +35871,27 @@ msgid "No Rest API Keys Yet"
 msgstr ""
 
 #: assets/js/build/masteriyo-backend.js:233
-msgid "Secret"
-msgstr ""
-
-#: assets/js/build/masteriyo-backend.js:233
 msgid "Permission"
 msgstr ""
 
 #: assets/js/build/masteriyo-backend.js:233
 msgid "Click to copy"
+msgstr ""
+
+#: assets/js/build/masteriyo-backend.js:233
+msgid "Copy your secret now"
+msgstr ""
+
+#: assets/js/build/masteriyo-backend.js:233
+msgid "This is the only time the secret is shown. It is stored as a hash and cannot be displayed again. If you lose it, delete the key and create a new one."
+msgstr ""
+
+#: assets/js/build/masteriyo-backend.js:233
+msgid "Secret"
+msgstr ""
+
+#: assets/js/build/masteriyo-backend.js:233
+msgid "I have copied it"
 msgstr ""
 
 #: assets/js/build/masteriyo-backend.js:233

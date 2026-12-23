@@ -1853,7 +1853,7 @@ class UsersController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_instructor() && ! masteriyo_is_instructor_active() ) {
+		if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_instructor_active() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_read',
 				__( 'Sorry, you are not allowed to read resources.', 'learning-management-system' ),
@@ -1864,9 +1864,30 @@ class UsersController extends CrudController {
 		}
 
 		// Set the current user id for the user/me endpoint.
-		$user = get_user_by( 'id', (int) $request['id'] );
+		$user_id = (int) $request['id'];
+		$user    = get_user_by( 'id', $user_id );
 
-		if ( $user && ! $this->permission->rest_check_users_manipulation_permissions( 'read' ) ) {
+		if ( ! $user ) {
+			return $this->invalid_id_error( "masteriyo_rest_{$this->object_type}_invalid_id" );
+		}
+
+		// Instructors hold `read_users` for every user, so scope them to the
+		// students of their own courses, the same set the collection returns.
+		$denied = $user && ! $this->permission->rest_check_users_manipulation_permissions( 'read', $user_id );
+
+		if (
+			$user
+			&& ! $denied
+			&& get_current_user_id() !== $user_id
+			&& masteriyo_current_user_has_instructor_role()
+			&& ! masteriyo_is_current_user_admin()
+			&& ! masteriyo_is_current_user_manager()
+			&& ! in_array( $user_id, array_map( 'intval', masteriyo_get_instructor_user_ids() ), true )
+		) {
+			$denied = true;
+		}
+
+		if ( $denied ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_read',
 				__( 'Sorry, you are not allowed to read resources.', 'learning-management-system' ),
@@ -1896,7 +1917,7 @@ class UsersController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_instructor() && ! masteriyo_is_instructor_active() ) {
+		if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_instructor_active() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_read',
 				__( 'Sorry, you cannot list resources.', 'learning-management-system' ),
@@ -1936,7 +1957,7 @@ class UsersController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_instructor() && ! masteriyo_is_instructor_active() ) {
+		if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_instructor_active() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_create',
 				__( 'Sorry, you are not allowed to create resources.', 'learning-management-system' ),
@@ -1985,7 +2006,7 @@ class UsersController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_instructor() && ! masteriyo_is_instructor_active() ) {
+		if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_instructor_active() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete resources.', 'learning-management-system' ),
@@ -1996,6 +2017,10 @@ class UsersController extends CrudController {
 		}
 
 		$user = get_user_by( 'id', $user_id );
+
+		if ( ! $user ) {
+			return $this->invalid_id_error( "masteriyo_rest_{$this->object_type}_invalid_id" );
+		}
 
 		if ( $user && ! $this->permission->rest_check_users_manipulation_permissions( 'delete' ) ) {
 			return new \WP_Error(
@@ -2026,7 +2051,7 @@ class UsersController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_instructor() && ! masteriyo_is_instructor_active() ) {
+		if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_instructor_active() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete resources.', 'learning-management-system' ),
@@ -2153,7 +2178,7 @@ class UsersController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_instructor() && ! masteriyo_is_instructor_active() ) {
+		if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_instructor_active() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_update',
 				__( 'Sorry, you are not allowed to update resources.', 'learning-management-system' ),

@@ -333,6 +333,10 @@ class GoogleMeetController extends PostsController {
 			}
 		}
 
+		if ( ! $post ) {
+			return $this->invalid_id_error( "masteriyo_rest_{$this->post_type}_invalid_id" );
+		}
+
 		if ( $post && ! $this->permission->rest_check_post_permissions( $this->post_type, 'read', $request['id'] ) ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_read',
@@ -440,10 +444,14 @@ class GoogleMeetController extends PostsController {
 		 * The `batch` context above maps to the class-level capability, which every instructor
 		 * holds. Each requested ID still has to be one this user may delete.
 		 */
-		$meeting_ids = isset( $request['ids'] ) && is_array( $request['ids'] ) ? array_map( 'absint', $request['ids'] ) : array();
+		$meeting_ids = $this->get_requested_meeting_ids( $request );
+
+		if ( is_wp_error( $meeting_ids ) ) {
+			return $meeting_ids;
+		}
 
 		foreach ( $meeting_ids as $meeting_id ) {
-			if ( ! $meeting_id || ! $this->permission->rest_check_post_permissions( $this->post_type, 'delete', $meeting_id ) ) {
+			if ( ! $this->permission->rest_check_post_permissions( $this->post_type, 'delete', $meeting_id ) ) {
 				return new \WP_Error(
 					'masteriyo_rest_cannot_delete',
 					__( 'Sorry, you are not allowed to delete resources.', 'learning-management-system' ),
@@ -455,6 +463,28 @@ class GoogleMeetController extends PostsController {
 		}
 
 		return true;
+	}
+
+	/**
+	 * The meetings named in a bulk request, the same list for the permission check and the action.
+	 *
+	 * @param WP_REST_Request $request Full details about the request.
+	 * @return int[]|\WP_Error Meeting post IDs, or an error when one of them is not a meeting.
+	 */
+	private function get_requested_meeting_ids( $request ) {
+		$meeting_ids = array();
+
+		foreach ( (array) $request['ids'] as $id ) {
+			$is_whole_number = is_int( $id ) || ( is_string( $id ) && ctype_digit( $id ) );
+
+			if ( ! $is_whole_number || (int) $id < 1 || get_post_type( (int) $id ) !== $this->post_type ) {
+				return $this->invalid_id_error();
+			}
+
+			$meeting_ids[] = (int) $id;
+		}
+
+		return $meeting_ids;
 	}
 
 	/**
@@ -471,6 +501,10 @@ class GoogleMeetController extends PostsController {
 				'masteriyo_null_permission',
 				__( 'Sorry, the permission object for this resource is null.', 'learning-management-system' )
 			);
+		}
+
+		if ( $this->post_type !== get_post_type( absint( $request['id'] ) ) ) {
+			return $this->invalid_id_error();
 		}
 
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
@@ -716,7 +750,11 @@ class GoogleMeetController extends PostsController {
 			return false;
 		}
 
-		$meeting_ids = array_map( 'sanitize_text_field', $request['ids'] );
+		$meeting_ids = $this->get_requested_meeting_ids( $request );
+
+		if ( is_wp_error( $meeting_ids ) ) {
+			return $meeting_ids;
+		}
 
 		foreach ( $meeting_ids as $meet_id ) {
 			$meta_meeting_id = array(
@@ -757,6 +795,25 @@ class GoogleMeetController extends PostsController {
 	 * @since 1.11.0 [free]
 	 */
 	public function update_meeting( $request ) {
+		$google_meet = $this->get_object( absint( $request['meeting_id'] ) );
+		$event_id    = $google_meet ? (string) $google_meet->get_meeting_id() : '';
+
+		// The permission check covers the meeting, so the event in the route must be its own.
+		if ( '' === $event_id || (string) $request['id'] !== $event_id ) {
+			return $this->invalid_id_error();
+		}
+
+		$stored_parent = $google_meet->get_parent_id();
+		$parent_id     = isset( $request['parent_id'] ) ? absint( $request['parent_id'] ) : $stored_parent;
+
+		// A meeting stored without a parent is listed in no course, so it stays editable.
+		if ( $parent_id || $stored_parent ) {
+			$parent_check = $this->check_section_parent( $parent_id, $google_meet->get_course_id() );
+
+			if ( is_wp_error( $parent_check ) ) {
+				return $parent_check;
+			}
+		}
 
 		$google_setting_data = ( new GoogleMeetSetting() )->get_data();
 		$google_provider     = create_google_meet_client( $google_setting_data );
@@ -829,7 +886,7 @@ class GoogleMeetController extends PostsController {
 		$endpoint    = sprintf(
 			'https://www.googleapis.com/calendar/v3/calendars/%s/events/%s?sendUpdates=all',
 			urlencode( $calendar_id ),
-			urlencode( $request['id'] )
+			urlencode( $google_meet->get_meeting_id() )
 		);
 
 			$response = masteriyo_google_calendar_request(
@@ -1116,6 +1173,26 @@ class GoogleMeetController extends PostsController {
 			);
 		}
 
+		// A meeting belongs to a course, so the course must exist for every role.
+		$course_id = absint( $request['course_id'] );
+		$course    = masteriyo_get_course( $course_id );
+
+		if ( is_null( $course ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->post_type}_invalid_id",
+				__( 'Invalid course ID', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		$parent_check = $this->check_section_parent( absint( $request['section_id'] ), $course_id );
+
+		if ( is_wp_error( $parent_check ) ) {
+			return $parent_check;
+		}
+
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
 			return true;
 		}
@@ -1126,19 +1203,6 @@ class GoogleMeetController extends PostsController {
 				__( 'Sorry, you are not allowed to create resources.', 'learning-management-system' ),
 				array(
 					'status' => rest_authorization_required_code(),
-				)
-			);
-		}
-
-		$course_id = absint( $request['course_id'] );
-		$course    = masteriyo_get_course( $course_id );
-
-		if ( is_null( $course ) ) {
-			return new \WP_Error(
-				"masteriyo_rest_{$this->post_type}_invalid_id",
-				__( 'Invalid course ID', 'learning-management-system' ),
-				array(
-					'status' => 404,
 				)
 			);
 		}
@@ -1399,7 +1463,7 @@ class GoogleMeetController extends PostsController {
 			}
 		}
 
-		if ( masteriyo_is_current_user_instructor() ) {
+		if ( masteriyo_current_user_has_instructor_role() ) {
 			$args['author__in'] = array( get_current_user_id() );
 		}
 
@@ -1417,7 +1481,97 @@ class GoogleMeetController extends PostsController {
 		$args['posts_per_page'] = isset( $request['per_page'] ) ? $request['per_page'] : 10;
 		$args['paged']          = isset( $request['page'] ) ? $request['page'] : 1;
 
+		if ( ! $this->current_user_sees_every_meeting() ) {
+			$args = $this->limit_query_to_startable_courses( $args );
+		}
+
 		return $args;
+	}
+
+	/**
+	 * Whether the current user may list the meetings of every course.
+	 *
+	 * Administrators and managers see all of them. Instructors are already
+	 * limited to their own meetings by the author filter.
+	 *
+	 * @return bool
+	 */
+	protected function current_user_sees_every_meeting() {
+		return masteriyo_is_current_user_admin()
+			|| masteriyo_is_current_user_manager()
+			|| masteriyo_is_current_user_instructor();
+	}
+
+	/**
+	 * Limit a meetings query to the meetings of courses the current user may start.
+	 *
+	 * The single-meeting route refuses a student who has not bought the course;
+	 * the list must not hand out the same join links.
+	 *
+	 * @param array $args Query args.
+	 * @return array
+	 */
+	protected function limit_query_to_startable_courses( $args ) {
+		global $wpdb;
+
+		$course_ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT pm.meta_value FROM {$wpdb->postmeta} pm
+				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				WHERE pm.meta_key = '_course_id' AND p.post_type = %s",
+				$this->post_type
+			)
+		);
+
+		$allowed = array();
+
+		foreach ( array_filter( array_map( 'absint', $course_ids ) ) as $course_id ) {
+			if ( $this->current_user_can_list_course_meetings( $course_id ) ) {
+				$allowed[] = $course_id;
+			}
+		}
+
+		if ( ! isset( $args['meta_query'] ) || ! is_array( $args['meta_query'] ) ) {
+			$args['meta_query'] = array();
+		}
+
+		$args['meta_query']['relation'] = 'AND';
+		$args['meta_query'][]           = array(
+			'key'     => '_course_id',
+			// No startable course means no meeting; 0 is never a course ID.
+			'value'   => empty( $allowed ) ? array( 0 ) : $allowed,
+			'compare' => 'IN',
+		);
+
+		return $args;
+	}
+
+	/**
+	 * Whether the current user may see the live classes of a course.
+	 *
+	 * Mirrors the single-meeting route: the course must be startable by the
+	 * user, and a course that is not published or private is only for those who
+	 * can edit it.
+	 *
+	 * @param int $course_id Course ID.
+	 * @return bool
+	 */
+	protected function current_user_can_list_course_meetings( $course_id ) {
+		$course = masteriyo_get_course( $course_id );
+
+		if ( ! $course ) {
+			return false;
+		}
+
+		if ( current_user_can( 'edit_course', $course->get_id() ) ) {
+			return true;
+		}
+
+		if ( ! in_array( $course->get_status(), array( PostStatus::PUBLISH, PostStatus::PVT ), true ) || post_password_required( get_post( $course->get_id() ) ) ) {
+			return false;
+		}
+
+		return masteriyo_can_start_course( $course );
 	}
 
 	/**

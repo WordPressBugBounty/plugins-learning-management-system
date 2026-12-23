@@ -126,6 +126,7 @@ class CourseImporter {
 
 		$this->map_post_parents();
 		$this->map_post_course_ids();
+		masteriyo_detach_foreign_import_references( array_values( $this->history['posts'] ?? array() ) );
 		$this->map_post_attachment_ids();
 		$this->map_post_content_urls();
 		$this->map_term_parents();

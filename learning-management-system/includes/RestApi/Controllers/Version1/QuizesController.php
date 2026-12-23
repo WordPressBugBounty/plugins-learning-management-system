@@ -1675,6 +1675,22 @@ class QuizesController extends PostsController {
 			);
 		}
 
+		$ownership = $this->check_course_ownership( $course_id );
+
+		if ( is_wp_error( $ownership ) ) {
+			return $ownership;
+		}
+
+		$parent_id = absint( $request['parent_id'] );
+
+		if ( $parent_id && $parent_id !== $course_id && absint( get_post_meta( $parent_id, '_course_id', true ) ) !== $course_id ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->post_type}_invalid_parent",
+				__( 'The section does not belong to this course.', 'learning-management-system' ),
+				array( 'status' => 400 )
+			);
+		}
+
 		return parent::create_item_permissions_check( $request );
 	}
 

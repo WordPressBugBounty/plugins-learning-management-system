@@ -590,6 +590,18 @@ class PriceZonesController extends PostsController {
 	}
 
 	/**
+	 * Check if a given request has access to read items.
+	 *
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return boolean|\WP_Error
+	 */
+	public function get_items_permissions_check( $request ) {
+		$approval = $this->check_own_items_list_approval();
+
+		return is_wp_error( $approval ) ? $approval : parent::get_items_permissions_check( $request );
+	}
+
+	/**
 	 * Prepare objects query.
 	 *
 	 * @param \WP_REST_Request $request Full details about the request.

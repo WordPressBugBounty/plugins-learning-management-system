@@ -243,7 +243,7 @@ class GoogleClassroomIntegrationController extends CoursesController {
 	public function create_users( $request ) {
 		//list down the users from the request
 		$data      = $request->get_json_params();
-		$course_id = $data['course_id'];
+		$course_id = absint( $request['course_id'] );
 
 		// Sync data from google classroom
 
@@ -335,6 +335,13 @@ class GoogleClassroomIntegrationController extends CoursesController {
 			return new \WP_Error( "masteriyo_rest_{$this->post_type}_invalid_id", __( 'Invalid ID.', 'learning-management-system' ), array( 'status' => 400 ) );
 		}
 
+		// Preparing the model can already save data, so refuse the request before that.
+		$error = $this->prepared_object_error( $object, $request, false );
+
+		if ( $error ) {
+			return $error;
+		}
+
 		$this->sync_from_classroom();
 
 		$object = $this->save_object( $request, false );
@@ -414,6 +421,18 @@ class GoogleClassroomIntegrationController extends CoursesController {
 			);
 		}
 
+		$course_id = isset( $request['course_id'] ) ? absint( $request['course_id'] ) : 0;
+
+		if ( ! $course_id || is_null( masteriyo_get_course( $course_id ) ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_course_id',
+				__( 'Invalid course ID.', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
 			return true;
 		}
@@ -421,8 +440,6 @@ class GoogleClassroomIntegrationController extends CoursesController {
 		if ( ! current_user_can( 'publish_google_classrooms' ) ) {
 			return false;
 		}
-
-		$course_id = isset( $request['course_id'] ) ? absint( $request['course_id'] ) : 0;
 
 		if ( ! masteriyo_is_instructor_or_additional_instructor( $course_id ) ) {
 			return new \WP_Error(

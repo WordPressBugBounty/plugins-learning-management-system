@@ -449,11 +449,16 @@ class CourseAnnouncementController extends PostsController {
 		}
 
 		// Instructor need to list only their announcement on backend but might need to get announcement from other instructors or admin as well if they are enrolled in any course.
-		if ( masteriyo_is_current_user_instructor() ) {
+		if ( masteriyo_current_user_has_instructor_role() ) {
 			if ( isset( $request['request_from'] ) && 'learn' === $request['request_from'] ) {
 				$args['author__in'] = '';
 			} else {
 				$args['author__in'] = array( get_current_user_id() );
+			}
+
+			// Outside the learning page it is an instructor's own list, which needs approval.
+			if ( ! empty( $args['author__in'] ) && masteriyo_is_current_user_unapproved_instructor() ) {
+				$args['post__in'] = array( 0 );
 			}
 		}
 
@@ -615,7 +620,7 @@ class CourseAnnouncementController extends PostsController {
 		$can_edit_content = masteriyo_is_current_user_admin()
 			|| masteriyo_is_current_user_manager()
 			|| $creating
-			|| ( $id && (int) $course_announcement->get_author_id() === get_current_user_id() );
+			|| ( $id && masteriyo_is_current_user_author_of( $course_announcement->get_author_id() ) );
 
 		if ( $can_edit_content ) {
 			// Post title.
@@ -806,8 +811,8 @@ class CourseAnnouncementController extends PostsController {
 			);
 		}
 
-		// The announcement's own author may edit its content.
-		if ( (int) $course_announcement->get_author_id() === get_current_user_id() ) {
+		// The announcement's own author may edit its content, once approved as an instructor.
+		if ( masteriyo_is_current_user_author_of( $course_announcement->get_author_id() ) ) {
 			return true;
 		}
 

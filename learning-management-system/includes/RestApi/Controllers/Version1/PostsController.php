@@ -51,6 +51,10 @@ abstract class PostsController extends CrudController {
 
 		$post = get_post( (int) $request['id'] );
 
+		if ( ! $post ) {
+			return $this->invalid_id_error( "masteriyo_rest_{$this->post_type}_invalid_id" );
+		}
+
 		// Allow to get the items for open courses.
 		if ( $post && in_array( $post->post_type, array_merge( CourseChildrenPostType::all(), array( PostType::QUESTION ) ), true ) ) {
 			$course_id = get_post_meta( $post->ID, '_course_id', true );
@@ -312,6 +316,26 @@ abstract class PostsController extends CrudController {
 	}
 
 	/**
+	 * Refuses an instructor who is not approved on a list that shows the current
+	 * user their own items. Authorship alone would hand those items back.
+	 *
+	 * @return true|\WP_Error
+	 */
+	protected function check_own_items_list_approval() {
+		if ( ! masteriyo_is_current_user_unapproved_instructor() ) {
+			return true;
+		}
+
+		return new \WP_Error(
+			'masteriyo_rest_cannot_read',
+			__( 'Sorry, you cannot list resources.', 'learning-management-system' ),
+			array(
+				'status' => rest_authorization_required_code(),
+			)
+		);
+	}
+
+	/**
 	 * Check if a given request has access to read items.
 	 *
 	 * @since 1.0.0
@@ -337,7 +361,7 @@ abstract class PostsController extends CrudController {
 			);
 		}
 
-		if ( in_array( $this->post_type, array( PostType::LESSON, PostType::QUIZ ), true ) && ! $this->current_user_edits_post_type() ) {
+		if ( in_array( $this->post_type, array( PostType::COURSE, PostType::LESSON, PostType::QUIZ ), true ) && ! $this->current_user_edits_post_type() ) {
 			// Keep the editor's default of "any", but default learner requests to published content.
 			$defaults           = $request->get_default_params();
 			$defaults['status'] = PostStatus::PUBLISH;
@@ -396,6 +420,59 @@ abstract class PostsController extends CrudController {
 	}
 
 	/**
+	 * Deny the request unless the current user may add content to the given course.
+	 *
+	 * Users who may edit other authors' courses may add to any course; everyone else must be the course
+	 * author or one of its additional instructors.
+	 *
+	 * @param int $course_id Course ID.
+	 *
+	 * @return true|\WP_Error
+	 */
+	protected function check_course_ownership( $course_id ) {
+		// Capability, not role slug: a network super admin has no role on the site.
+		if ( current_user_can( 'edit_others_courses' ) ) {
+			return true;
+		}
+
+		if ( $course_id && masteriyo_is_current_user_post_author( $course_id ) ) {
+			return true;
+		}
+
+		return new \WP_Error(
+			'masteriyo_rest_cannot_create',
+			__( 'Sorry, you are not allowed to create resources in this course.', 'learning-management-system' ),
+			array(
+				'status' => rest_authorization_required_code(),
+			)
+		);
+	}
+
+	/**
+	 * Deny the request unless the parent is the course itself or one of its sections.
+	 *
+	 * @param int $parent_id Parent ID.
+	 * @param int $course_id Course ID.
+	 *
+	 * @return true|\WP_Error
+	 */
+	protected function check_section_parent( $parent_id, $course_id ) {
+		if ( $parent_id === $course_id ) {
+			return true;
+		}
+
+		if ( PostType::SECTION === get_post_type( $parent_id ) && absint( get_post_meta( $parent_id, '_course_id', true ) ) === $course_id ) {
+			return true;
+		}
+
+		return new \WP_Error(
+			"masteriyo_rest_{$this->post_type}_invalid_parent",
+			__( 'The section does not belong to this course.', 'learning-management-system' ),
+			array( 'status' => 400 )
+		);
+	}
+
+	/**
 	 * Check if a given request has access to delete an item.
 	 *
 	 * @since 1.0.0
@@ -423,6 +500,10 @@ abstract class PostsController extends CrudController {
 		}
 
 		$post = get_post( (int) $request['id'] );
+
+		if ( ! $post ) {
+			return $this->invalid_id_error( "masteriyo_rest_{$this->post_type}_invalid_id" );
+		}
 
 		if ( $post && $this->post_type !== $post->post_type ) {
 			return new \WP_Error(
@@ -537,6 +618,10 @@ abstract class PostsController extends CrudController {
 		}
 
 		$post = get_post( (int) $request['id'] );
+
+		if ( ! $post ) {
+			return $this->invalid_id_error( "masteriyo_rest_{$this->post_type}_invalid_id" );
+		}
 
 		if ( $post && $this->post_type !== $post->post_type ) {
 			return new \WP_Error(
@@ -747,7 +832,10 @@ abstract class PostsController extends CrudController {
 			)
 		);
 
-		if ( masteriyo_is_current_user_instructor() && in_array( $this->object_type, $object_types, true ) ) {
+		// A pending instructor lists courses like a student: all published ones, no drafts.
+		$own_only = 'course' === $this->object_type ? masteriyo_is_current_user_instructor() : masteriyo_current_user_has_instructor_role();
+
+		if ( $own_only && in_array( $this->object_type, $object_types, true ) ) {
 			$args['author__in'] = array( 'author' => get_current_user_id() );
 		}
 
@@ -957,6 +1045,10 @@ abstract class PostsController extends CrudController {
 		}
 
 		$post = get_post( (int) $request['id'] );
+
+		if ( ! $post ) {
+			return $this->invalid_id_error( "masteriyo_rest_{$this->post_type}_invalid_id" );
+		}
 
 		if ( $post && $this->post_type !== $post->post_type ) {
 			return new \WP_Error(

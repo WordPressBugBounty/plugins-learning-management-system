@@ -24,6 +24,13 @@ defined( 'ABSPATH' ) || exit;
 abstract class Model {
 
 	/**
+	 * Lowercase keys that name a setter of the model itself, not of a prop.
+	 *
+	 * @var list<string>
+	 */
+	const NON_PROP_KEYS = array( 'prop', 'props', 'date_prop', 'meta_data', 'id', 'object_read', 'defaults' );
+
+	/**
 	 * ID for this object.
 	 *
 	 * @since 1.0.0
@@ -301,8 +308,9 @@ abstract class Model {
 			try {
 				/**
 				 * Checks if the prop being set is allowed, and the value is not null.
+				 * Compared in lowercase because PHP method names are case-insensitive.
 				 */
-				if ( is_null( $value ) || in_array( $prop, array( 'prop', 'date_prop', 'meta_data' ), true ) ) {
+				if ( is_null( $value ) || in_array( strtolower( (string) $prop ), self::NON_PROP_KEYS, true ) ) {
 					continue;
 				}
 				$setter = "set_$prop";
@@ -634,12 +642,9 @@ abstract class Model {
 	 * @param bool         $unique Should this be a unique key?.
 	 */
 	public function add_meta_data( $key, $value, $unique = false ) {
-		$function = 'set_' . $key;
-
-		if ( is_callable( array( $this, $function ) ) ) {
-			return $this->{$function}( $value );
-		}
-
+		// Generic meta is stored as meta. A key must never be turned into a call to
+		// set_<key>(): REST handlers copy request `meta_data` here, so that would let
+		// a request reach any setter, including set_id() and set_author_id().
 		$this->maybe_read_meta_data();
 
 		if ( $unique ) {
@@ -828,6 +833,12 @@ abstract class Model {
 	 * @param  int          $meta_id Meta ID.
 	 */
 	public function update_meta_data( $key, $value, $meta_id = 0 ) {
+		// Identity is never meta. These keys name the object itself, and changing them
+		// from request data would redirect a save to another object.
+		if ( in_array( $key, array( 'id', 'object_read' ), true ) ) {
+			return;
+		}
+
 		if ( $this->is_internal_meta_key( $key ) ) {
 			$function = 'set_' . $key;
 

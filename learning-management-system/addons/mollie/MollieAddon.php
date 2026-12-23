@@ -11,11 +11,13 @@ namespace Masteriyo\Addons\Mollie;
 use Mollie\Api\MollieApiClient;
 
 use Exception;
+use Masteriyo\Enums\CommentType;
 use Masteriyo\Enums\OrderItemType;
 use Masteriyo\Enums\OrderStatus;
 use Masteriyo\Pro\Enums\SubscriptionStatus;
 use Masteriyo\Pro\Models\Subscription;
 use Mollie\Api\Exceptions\ApiException;
+use Mollie\Api\Resources\Payment;
 
 defined( 'ABSPATH' ) || exit;
 /**
@@ -32,6 +34,28 @@ class MollieAddon {
 	 * @var \Masteriyo\Addons\Mollie\MollieAddon
 	 */
 	protected static $instance = null;
+
+	/**
+	 * Injected Mollie client; null builds one from the configured key.
+	 *
+	 * @var MollieApiClient|null
+	 */
+	private $mollie_client = null;
+
+	/**
+	 * Why a subscription's deletion was refused, by subscription ID, for the
+	 * REST error built later in the same request.
+	 *
+	 * @var \WP_Error[]
+	 */
+	private $deletion_refusals = array();
+
+	/**
+	 * Whether a Mollie cancel failed while the current webhook was processed.
+	 *
+	 * @var bool
+	 */
+	private $cancel_failed = false;
 
 	/**
 	 * Constructor.
@@ -78,6 +102,9 @@ class MollieAddon {
 		add_action( 'wp_ajax_masteriyo_mollie_webhook', array( $this, 'handle_webhook' ) );
 		add_action( 'wp_ajax_nopriv_masteriyo_mollie_webhook', array( $this, 'handle_webhook' ) );
 
+		add_action( 'masteriyo_order_status_changed', array( $this, 'cancel_mollie_subscription_on_end' ), 10, 4 );
+		add_filter( 'masteriyo_subscription_deletable', array( $this, 'cancel_mollie_subscription_before_delete' ), 10, 3 );
+		add_filter( 'masteriyo_rest_subscription_cannot_delete_error', array( $this, 'explain_refused_deletion' ), 10, 2 );
 	}
 
 	/**
@@ -158,66 +185,7 @@ class MollieAddon {
 					throw new Exception( __( 'Order not found.', 'learning-management-system' ) );
 				}
 
-				$payment_type = $payment->metadata->payment_type ?? 'one-time';
-
-				// Idempotency guard keyed by paymentId|status|refunded: repeats are no-ops while
-				// genuine changes (e.g. a later refund) still process.
-				$event_key = $payment->id . '|' . ( $payment->status ?? '' ) . '|' . ( isset( $payment->amountRefunded->value ) ? $payment->amountRefunded->value : '0' );
-				$processed = $order->get_meta( '_mollie_processed_events', true );
-				$processed = is_array( $processed ) ? $processed : array();
-
-				if ( in_array( $event_key, $processed, true ) ) {
-					masteriyo_get_logger()->info(
-						sprintf( 'Mollie webhook duplicate ignored | order_id=%1$s | event=%2$s', $order_id, $event_key ),
-						array( 'source' => 'payment-mollie' )
-					);
-				} else {
-					masteriyo_get_logger()->info(
-						sprintf(
-							'Mollie webhook received | payment_id=%1$s | status=%2$s | payment_type=%3$s | order_id=%4$s | mollie_subscriptionId=%5$s | sequenceType=%6$s',
-							$payment->id,
-							$payment->status ?? 'unknown',
-							$payment_type,
-							$order_id,
-							$payment->subscriptionId ?? 'none',
-							$payment->sequenceType ?? 'none'
-						),
-						array( 'source' => 'payment-mollie' )
-					);
-
-					/**
-					 * Webhook authenticity verification.
-					 *
-					 * Mollie does not sign webhook payloads, so the request body is never
-					 * trusted. The payment has already been re-fetched from Mollie's API
-					 * above using the site's API key; here we additionally confirm the
-					 * payment belongs to this order — by transaction ID for one-time
-					 * payments and by subscription ID for recurring renewals — before
-					 * acting on it. This is Mollie's recommended verification model.
-					 */
-					if ( 'one-time' === $payment_type ) {
-						$stored_transaction_id = $order->get_transaction_id();
-						if ( ! empty( $stored_transaction_id ) && $stored_transaction_id !== $payment->id ) {
-							throw new Exception( __( 'Payment ID does not match the stored transaction.', 'learning-management-system' ) );
-						}
-						$this->process_one_time_payment( $order, $payment );
-					}
-
-					if ( 'recurring' === $payment_type ) {
-						$stored_subscription_id = $order->get_meta( 'mollie_subscription_id', true );
-						if ( ! empty( $stored_subscription_id ) ) {
-							if ( ! isset( $payment->subscriptionId ) || $payment->subscriptionId !== $stored_subscription_id ) {
-								throw new Exception( __( 'Payment subscription ID does not match the stored subscription.', 'learning-management-system' ) );
-							}
-						}
-						$this->process_subscription_payment( $order, $payment, $mollie );
-					}
-
-					// Remember this event, capped so the meta cannot grow unbounded.
-					$processed[] = $event_key;
-					$order->update_meta_data( '_mollie_processed_events', array_slice( $processed, -50 ) );
-					$order->save_meta_data();
-				}
+				$this->process_payment_event( $order, $payment, $mollie );
 			} finally {
 				if ( $lock_held ) {
 					$this->release_processing_lock( $order_id );
@@ -233,6 +201,90 @@ class MollieAddon {
 	}
 
 	/**
+	 * Verify a Mollie payment against its order and process it once.
+	 *
+	 * @param \Masteriyo\Models\Order\Order $order   Order object.
+	 * @param Payment                       $payment Mollie payment object.
+	 * @param MollieApiClient               $mollie  Mollie API client.
+	 *
+	 * @throws Exception When the payment does not belong to the order.
+	 */
+	private function process_payment_event( $order, $payment, $mollie ) {
+		$order_id     = $order->get_id();
+		$payment_type = $payment->metadata->payment_type ?? 'one-time';
+
+		// Idempotency guard keyed by paymentId|status|refunded|chargedBack: repeats are no-ops
+		// while genuine changes (a later refund, a chargeback) still process.
+		$event_key = $payment->id . '|' . ( $payment->status ?? '' ) . '|' . ( isset( $payment->amountRefunded->value ) ? $payment->amountRefunded->value : '0' ) . '|' . ( isset( $payment->amountChargedBack->value ) ? $payment->amountChargedBack->value : '0' );
+		$processed = $order->get_meta( '_mollie_processed_events', true );
+		$processed = is_array( $processed ) ? $processed : array();
+
+		if ( in_array( $event_key, $processed, true ) ) {
+			masteriyo_get_logger()->info(
+				sprintf( 'Mollie webhook duplicate ignored | order_id=%1$s | event=%2$s', $order_id, $event_key ),
+				array( 'source' => 'payment-mollie' )
+			);
+			return;
+		}
+
+		masteriyo_get_logger()->info(
+			sprintf(
+				'Mollie webhook received | payment_id=%1$s | status=%2$s | payment_type=%3$s | order_id=%4$s | mollie_subscriptionId=%5$s | sequenceType=%6$s',
+				$payment->id,
+				$payment->status ?? 'unknown',
+				$payment_type,
+				$order_id,
+				$payment->subscriptionId ?? 'none',
+				$payment->sequenceType ?? 'none'
+			),
+			array( 'source' => 'payment-mollie' )
+		);
+
+		/**
+		 * Webhook authenticity verification.
+		 *
+		 * Mollie does not sign webhook payloads, so the request body is never
+		 * trusted. The payment has already been re-fetched from Mollie's API
+		 * using the site's API key; here we additionally confirm the
+		 * payment belongs to this order — by transaction ID for one-time
+		 * payments and by subscription ID for recurring renewals — before
+		 * acting on it. This is Mollie's recommended verification model.
+		 */
+		$this->cancel_failed = false;
+
+		if ( 'one-time' === $payment_type ) {
+			$stored_transaction_id = $order->get_transaction_id();
+			if ( ! empty( $stored_transaction_id ) && $stored_transaction_id !== $payment->id ) {
+				throw new Exception( esc_html__( 'Payment ID does not match the stored transaction.', 'learning-management-system' ) );
+			}
+			$this->process_one_time_payment( $order, $payment );
+		}
+
+		if ( 'recurring' === $payment_type ) {
+			$stored_subscription_id = $order->get_meta( 'mollie_subscription_id', true );
+			// The first payment predates the subscription and carries no subscriptionId;
+			// it is matched by the transaction ID checkout stored instead.
+			if ( ! empty( $stored_subscription_id ) && $payment->id !== $order->get_transaction_id() ) {
+				if ( ! isset( $payment->subscriptionId ) || $payment->subscriptionId !== $stored_subscription_id ) {
+					throw new Exception( esc_html__( 'Payment subscription ID does not match the stored subscription.', 'learning-management-system' ) );
+				}
+			}
+			$this->process_subscription_payment( $order, $payment, $mollie );
+		}
+
+		// A failed cancel stays retryable: answer non-200 so Mollie redelivers, and do not
+		// remember the event, so the redelivery is not dropped as a duplicate.
+		if ( $this->cancel_failed ) {
+			throw new Exception( esc_html__( 'The Mollie subscription could not be cancelled. Please retry.', 'learning-management-system' ), 503 );
+		}
+
+		// Remember this event, capped so the meta cannot grow unbounded.
+		$processed[] = $event_key;
+		$order->update_meta_data( '_mollie_processed_events', array_slice( $processed, -50 ) );
+		$order->save_meta_data();
+	}
+
+	/**
 	 * Process one-time payment and update the order status.
 	 *
 	 * Checks the payment status and updates the order to completed, refunded, or other statuses.
@@ -244,7 +296,7 @@ class MollieAddon {
 	 */
 	private function process_one_time_payment( $order, $payment ) {
 		if ( $payment->isPaid() ) {
-			if ( $payment->amountRefunded && $payment->amount->value === $payment->amountRefunded->value ) {
+			if ( $this->is_fully_reversed( $payment ) ) {
 					$order->set_status( OrderStatus::REFUNDED );
 			} else {
 					$order->set_status( OrderStatus::COMPLETED );
@@ -260,6 +312,16 @@ class MollieAddon {
 	}
 
 	/**
+	 * Whether Mollie created the payment for a subscription cycle, not at checkout.
+	 *
+	 * @param Payment $payment Mollie payment object.
+	 * @return bool
+	 */
+	private function is_renewal_payment( $payment ) {
+		return ! empty( $payment->subscriptionId ) || 'recurring' === ( $payment->sequenceType ?? '' );
+	}
+
+	/**
 	 * Process subscription payment and update the order and subscription status.
 	 *
 	 * Handles the creation of new subscriptions, updates status on payment events,
@@ -267,9 +329,9 @@ class MollieAddon {
 	 *
 	 * @since 1.16.0
 	 *
-	 * @param Order   $order   Order object.
-	 * @param Payment $payment Mollie payment object.
-	 * @param MollieApiClient $mollie Mollie API client.
+	 * @param \Masteriyo\Models\Order\Order $order   Order object.
+	 * @param Payment                       $payment Mollie payment object.
+	 * @param MollieApiClient               $mollie  Mollie API client.
 	 */
 	private function process_subscription_payment( $order, $payment, $mollie ) {
 		// Subscriptions are pro's — the model, the repository and the statuses. A free
@@ -283,7 +345,20 @@ class MollieAddon {
 			throw new Exception( 'Customer ID missing in payment data.' );
 		}
 
+		// A retry at checkout overwrote the stored transaction and customer IDs. Keep the payment that paid
+		// the order on record, so a later webhook for it passes the check above and a later
+		// refund of it is told from a renewal's.
+		if ( $payment->isPaid() && ! $this->is_renewal_payment( $payment ) && $payment->id !== $order->get_transaction_id() ) {
+			$order->set_transaction_id( $payment->id );
+			// Every checkout attempt made its own Mollie customer; the subscription is created on this one.
+			$order->update_meta_data( 'mollie_customer_id', $customer_id );
+			$order->save();
+			$order->save_meta_data();
+		}
+
 		$subscription_id = $order->get_meta( 'mollie_subscription_id', true );
+		// A refunded payment keeps Mollie's 'paid' status, but must not start billing.
+		$create = ! $subscription_id && 'paid' === $payment->status && ! $this->is_fully_reversed( $payment );
 
 		masteriyo_get_logger()->info(
 			sprintf(
@@ -292,12 +367,12 @@ class MollieAddon {
 				$payment->id,
 				$payment->status ?? 'unknown',
 				$subscription_id ? $subscription_id : 'none',
-				( ! $subscription_id && 'paid' === $payment->status ) ? 'CREATE_NEW_SUBSCRIPTION' : 'SKIP_CREATION'
+				$create ? 'CREATE_NEW_SUBSCRIPTION' : 'SKIP_CREATION'
 			),
 			array( 'source' => 'payment-mollie' )
 		);
 
-		if ( ! $subscription_id && 'paid' === $payment->status ) {
+		if ( $create ) {
 			try {
 				$customer            = $mollie->customers->get( $customer_id );
 				$subscription_data   = $this->get_subscription_data( $order, $payment );
@@ -317,13 +392,55 @@ class MollieAddon {
 			}
 		}
 
+		$order_subscription_id = $order->get_meta( 'subscription_id', true );
+		$ended                 = $subscription_id && $this->is_subscription_ended( $order_subscription_id );
+
+		// Retry on every webhook for an ended subscription: an earlier cancel may have failed.
+		if ( $ended ) {
+			$this->cancel_remote_subscription( masteriyo_get_subscription( $order_subscription_id ) );
+		}
+
 		if ( $payment->isPaid() ) {
-			if ( $payment->amountRefunded && $payment->amountRefunded->value > 0 ) {
-				$order->set_status( OrderStatus::REFUNDED );
-				$order_subscription_id = $order->get_meta( 'subscription_id', true );
+			if ( $this->is_fully_reversed( $payment ) ) {
+				// A note failure must not keep the subscription billing while Mollie retries.
 				if ( $subscription_id ) {
 					$this->change_subscription_status( SubscriptionStatus::CANCELLED, $order_subscription_id );
 				}
+				if ( $payment->id === $order->get_transaction_id() ) {
+					$order->set_status( OrderStatus::REFUNDED );
+				} else {
+					// The note says that the subscription is cancelled.
+					if ( $subscription_id ) {
+						$this->require_subscription_ended( $order_subscription_id );
+					}
+					$this->record_renewal_reversal( $order, $payment );
+				}
+			} elseif ( $payment->getAmountRefunded() > 0 || $payment->getAmountChargedBack() > 0 ) {
+				// A partial refund or chargeback leaves the order, access and subscription as they are.
+				$this->add_required_order_note(
+					$order,
+					sprintf(
+						/* translators: 1: Mollie payment ID 2: refunded amount 3: charged back amount 4: currency */
+						__( 'Mollie payment %1$s was partially reversed (refunded %2$s, charged back %3$s %4$s). The order and subscription were left unchanged.', 'learning-management-system' ),
+						$payment->id,
+						number_format( $payment->getAmountRefunded(), 2, '.', '' ),
+						number_format( $payment->getAmountChargedBack(), 2, '.', '' ),
+						$payment->amount->currency ?? ''
+					)
+				);
+				return;
+			} elseif ( $ended ) {
+				// Paid after the subscription ended (e.g. a SEPA debit already in flight).
+				// Reopening the order would grant access the subscription no longer backs.
+				$this->add_required_order_note(
+					$order,
+					sprintf(
+						/* translators: %s: Mollie payment ID */
+						__( 'Mollie payment %s was paid for a subscription that has already ended. The order was not reactivated; refund the payment in the Mollie dashboard if needed.', 'learning-management-system' ),
+						$payment->id
+					)
+				);
+				return;
 			} else {
 				$order->set_status( OrderStatus::COMPLETED );
 				masteriyo_get_logger()->info( 'Recurring payment successful for order: ' . $order->get_id(), array( 'source' => 'payment-mollie' ) );
@@ -344,10 +461,84 @@ class MollieAddon {
 			$order->set_status( OrderStatus::CANCELLED );
 			$order_subscription_id = $order->get_meta( 'subscription_id', true );
 			if ( $subscription_id ) {
-				$this->change_subscription_status( SubscriptionStatus::FAILED, $order_subscription_id );
+				$this->change_subscription_status( SubscriptionStatus::CANCELLED, $order_subscription_id );
 			}
 		}
 		$order->save();
+
+		if ( $subscription_id && ( $this->is_fully_reversed( $payment ) || in_array( $payment->status, array( 'expired', 'failed', 'canceled' ), true ) ) ) {
+			$this->require_subscription_ended( $order_subscription_id );
+
+			// Access to a bundle or group follows the order, not the subscription.
+			$saved_order = masteriyo_get_order( $order->get_id() );
+			if ( ! $saved_order || $saved_order->get_status() !== $order->get_status() ) {
+				throw new Exception( esc_html__( 'The order of the ended subscription could not be saved. Please retry.', 'learning-management-system' ), 503 );
+			}
+		}
+	}
+
+	/**
+	 * Adds an order note that is the shop's only record of a payment event.
+	 *
+	 * @throws Exception When the note could not be saved and Mollie must retry.
+	 */
+	private function add_required_order_note( \Masteriyo\Models\Order\Order $order, string $note ): void {
+		if ( ! $order->add_order_note( $note ) ) {
+			throw new Exception( esc_html__( 'The Mollie order note could not be saved. Please retry.', 'learning-management-system' ), 503 );
+		}
+	}
+
+	/**
+	 * A failed remote cancellation can cause multiple deliveries of the same reversal.
+	 *
+	 * @throws Exception When the note or its history could not be saved and Mollie must retry.
+	 */
+	private function record_renewal_reversal( \Masteriyo\Models\Order\Order $order, Payment $payment ): void {
+		global $wpdb;
+
+		$key      = '_mollie_reversal_noted';
+		$order_id = $order->get_id();
+		$noted    = (array) get_post_meta( $order_id, $key, true );
+		if ( in_array( $payment->id, $noted, true ) ) {
+			return;
+		}
+
+		// Commit the payment ID in the note row itself. A retry can then repair a failed
+		// history write without matching translated text or relying on another meta write.
+		$agent    = 'Masteriyo/Mollie/reversal/' . $payment->id;
+		$existing = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT comment_ID FROM {$wpdb->comments} WHERE comment_post_ID = %d AND comment_type = %s AND BINARY comment_agent = %s LIMIT 1",
+				$order_id,
+				CommentType::ORDER_NOTE,
+				$agent
+			)
+		);
+		if ( ! $existing ) {
+			$note = sprintf(
+				/* translators: 1: Mollie payment ID 2: currency */
+				__( 'Mollie renewal payment %1$s was fully refunded or charged back (%2$s). The order was left as it is and the subscription is set to cancelled.', 'learning-management-system' ),
+				$payment->id,
+				$payment->amount->currency ?? ''
+			);
+			$tag  = static function ( $data ) use ( $order_id, $note, $agent ) {
+				if ( $order_id === $data['comment_post_ID'] && $note === $data['comment_content'] ) {
+					$data['comment_agent'] = $agent;
+				}
+				return $data;
+			};
+			add_filter( 'masteriyo_new_order_note_data', $tag, 1 );
+			try {
+				$this->add_required_order_note( $order, $note );
+			} finally {
+				remove_filter( 'masteriyo_new_order_note_data', $tag, 1 );
+			}
+		}
+
+		$noted[] = $payment->id;
+		if ( ! update_post_meta( $order_id, $key, array_slice( array_filter( $noted ), -50 ) ) ) {
+			throw new Exception( esc_html__( 'The Mollie reversal history could not be saved. Please retry.', 'learning-management-system' ), 503 );
+		}
 	}
 
 	/**
@@ -375,6 +566,253 @@ class MollieAddon {
 
 		$existing_subscription->set_status( $status );
 		$existing_subscription->save();
+	}
+
+	/**
+	 * Cancel the Mollie subscription when its local subscription ends.
+	 *
+	 * Mollie keeps charging until it is told to stop, and sends no webhook when
+	 * a subscription is cancelled. Subscriptions fire the order status hooks, so
+	 * this one listener covers every path that ends one: a failed, expired,
+	 * cancelled or refunded renewal, an admin edit and the expiry job.
+	 *
+	 * @param int                           $id    Order or subscription ID.
+	 * @param string                        $from  Old status.
+	 * @param string                        $to    New status.
+	 * @param \Masteriyo\Models\Order\Order $order The order or subscription.
+	 */
+	public function cancel_mollie_subscription_on_end( $id, $from, $to, $order ) {
+		if ( ! masteriyo_service_provider_exists( 'subscription' ) ) {
+			return;
+		}
+
+		if ( ! $order || 'subscription' !== $order->get_object_type() || 'mollie' !== $order->get_payment_method() ) {
+			return;
+		}
+
+		if ( ! in_array( $to, $this->ended_subscription_statuses(), true ) ) {
+			return;
+		}
+
+		$this->cancel_remote_subscription( $order );
+	}
+
+	/**
+	 * Cancel the Mollie subscription before its local record is force-deleted.
+	 *
+	 * A failure refuses the deletion: the local record is the only handle a
+	 * retry has, and deleting it while Mollie keeps charging is invisible.
+	 *
+	 * @param boolean|\WP_Error                  $deletable    Whether the deletion may proceed.
+	 * @param int                                $id           Subscription ID.
+	 * @param \Masteriyo\Pro\Models\Subscription $subscription Subscription.
+	 * @return boolean|\WP_Error
+	 */
+	public function cancel_mollie_subscription_before_delete( $deletable, $id, $subscription ) {
+		if ( true !== $deletable || ! $subscription || 'mollie' !== $subscription->get_payment_method() ) {
+			return $deletable;
+		}
+
+		$result = $this->cancel_remote_subscription( $subscription );
+
+		if ( is_wp_error( $result ) ) {
+			$this->deletion_refusals[ $id ] = $result;
+			return $result;
+		}
+
+		return $deletable;
+	}
+
+	/**
+	 * Replace the REST layer's generic cannot-delete error with the reason.
+	 *
+	 * @param \WP_Error                 $error        The generic error.
+	 * @param \Masteriyo\Database\Model $subscription The subscription that was not deleted.
+	 * @return \WP_Error
+	 */
+	public function explain_refused_deletion( $error, $subscription ) {
+		$id = $subscription->get_id();
+
+		if ( ! isset( $this->deletion_refusals[ $id ] ) ) {
+			return $error;
+		}
+
+		$refusal = $this->deletion_refusals[ $id ];
+		unset( $this->deletion_refusals[ $id ] );
+
+		return new \WP_Error( $refusal->get_error_code(), $refusal->get_error_message(), array( 'status' => 400 ) );
+	}
+
+	/**
+	 * Cancel a local subscription's Mollie subscription, if Mollie still bills it.
+	 *
+	 * Mollie's own record decides, not the local status: an admin edit can mark
+	 * a record cancelled without Mollie hearing about it. A failure is logged and
+	 * noted on the parent order. A webhook then answers 503 so Mollie retries;
+	 * a hook or delete caller only logs it or refuses.
+	 *
+	 * @param \Masteriyo\Pro\Models\Subscription|null $subscription Local subscription.
+	 * @return true|\WP_Error
+	 */
+	private function cancel_remote_subscription( $subscription ) {
+		if ( ! $subscription ) {
+			return true;
+		}
+
+		$parent      = $subscription->get_parent_id() ? masteriyo_get_order( $subscription->get_parent_id() ) : null;
+		$customer_id = $parent ? (string) $parent->get_meta( 'mollie_customer_id', true ) : '';
+		$remote_id   = (string) $subscription->get_subscription_id();
+
+		if ( ! $remote_id && $parent ) {
+			$remote_id = (string) $parent->get_meta( 'mollie_subscription_id', true );
+		}
+
+		if ( ! $remote_id ) {
+			return true;
+		}
+
+		try {
+			$mollie = $this->get_mollie_client();
+
+			if ( ! $customer_id ) {
+				$customer_id = $this->find_customer_id( $mollie, $remote_id );
+			}
+
+			if ( ! $customer_id ) {
+				throw new Exception( 'Mollie has no subscription with this ID under the configured API key.' );
+			}
+
+			$remote = $mollie->subscriptions->getForId( $customer_id, $remote_id );
+
+			if ( in_array( $remote->status, array( 'active', 'pending', 'suspended' ), true ) ) {
+				$mollie->subscriptions->cancelForId( $customer_id, $remote_id );
+
+				masteriyo_get_logger()->info(
+					sprintf( 'Mollie subscription %1$s cancelled for local subscription %2$s.', $remote_id, $subscription->get_id() ),
+					array( 'source' => 'payment-mollie' )
+				);
+			}
+
+			return true;
+		} catch ( \Exception $e ) {
+			$message = sprintf(
+				/* translators: 1: Mollie subscription ID 2: error message */
+				__( 'The Mollie subscription %1$s could not be cancelled, so Mollie may keep charging. Cancel it in the Mollie dashboard, and check that the configured API key is in the same test/live mode the subscription was created in. Error: %2$s', 'learning-management-system' ),
+				$remote_id,
+				$e->getMessage()
+			);
+
+			masteriyo_get_logger()->error( $message, array( 'source' => 'payment-mollie' ) );
+			$this->cancel_failed = true;
+
+			if ( $parent ) {
+				$parent->add_order_note( $message );
+			}
+
+			return new \WP_Error( 'masteriyo_mollie_cancellation_failed', $message );
+		}
+	}
+
+	/**
+	 * Find a Mollie subscription's customer when the parent order no longer has it.
+	 *
+	 * @param MollieApiClient $mollie    Mollie client.
+	 * @param string          $remote_id Mollie subscription ID.
+	 * @return string Customer ID, or empty when Mollie has no such subscription.
+	 */
+	private function find_customer_id( $mollie, $remote_id ) {
+		// ponytail: walks every subscription on the account; only runs when the parent order is gone.
+		foreach ( $mollie->subscriptions->iterator() as $remote ) {
+			if ( $remote->id === $remote_id ) {
+				return (string) $remote->customerId; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether a local subscription has ended, so a payment must not reopen it.
+	 *
+	 * @param int $subscription_id Local subscription ID.
+	 * @return boolean
+	 */
+	private function is_subscription_ended( $subscription_id ) {
+		if ( ! masteriyo_service_provider_exists( 'subscription' ) ) {
+			return false;
+		}
+
+		$subscription = masteriyo_get_subscription( $subscription_id );
+
+		return $subscription && in_array( $subscription->get_status(), $this->ended_subscription_statuses(), true );
+	}
+
+	/**
+	 * Makes Mollie send the event again when the ended status was not saved.
+	 *
+	 * The subscription is already cancelled at Mollie, so no later payment closes the access.
+	 *
+	 * @param int $subscription_id Local subscription ID.
+	 * @throws Exception When the subscription has not ended.
+	 */
+	private function require_subscription_ended( $subscription_id ): void {
+		if ( ! $this->is_subscription_ended( $subscription_id ) ) {
+			throw new Exception( esc_html__( 'The ended subscription could not be saved. Please retry.', 'learning-management-system' ), 503 );
+		}
+	}
+
+	/**
+	 * Local statuses after which Mollie must stop charging.
+	 *
+	 * @return string[]
+	 */
+	private function ended_subscription_statuses() {
+		if ( ! masteriyo_service_provider_exists( 'subscription' ) ) {
+			return array();
+		}
+
+		return array(
+			SubscriptionStatus::CANCELLED,
+			SubscriptionStatus::EXPIRED,
+			SubscriptionStatus::PENDING_CANCEL,
+			SubscriptionStatus::COMPLETED,
+			SubscriptionStatus::SWITCHED,
+		);
+	}
+
+	/**
+	 * Whether refunds and chargebacks together reverse the whole payment.
+	 *
+	 * @param \Mollie\Api\Resources\Payment $payment Mollie payment.
+	 * @return boolean
+	 */
+	private function is_fully_reversed( $payment ) {
+		// In cents: a float sum like 0.10 + 0.70 falls short of 0.80.
+		$reversed = (int) round( $payment->getAmountRefunded() * 100 ) + (int) round( $payment->getAmountChargedBack() * 100 );
+
+		return $reversed > 0 && $reversed >= (int) round( (float) $payment->amount->value * 100 );
+	}
+
+	/**
+	 * Mollie API client with the configured key.
+	 *
+	 * @return MollieApiClient
+	 * @throws Exception When no API key is configured.
+	 */
+	private function get_mollie_client() {
+		if ( $this->mollie_client ) {
+			return $this->mollie_client;
+		}
+
+		$secret = masteriyo_mollie_get_api_key();
+		if ( empty( $secret ) ) {
+			throw new Exception( 'Mollie API key is not configured.' );
+		}
+
+		$mollie = new MollieApiClient();
+		$mollie->setApiKey( $secret );
+
+		return $mollie;
 	}
 
 	/**

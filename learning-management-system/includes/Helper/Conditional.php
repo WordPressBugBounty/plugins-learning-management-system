@@ -526,6 +526,31 @@ if ( ! function_exists( 'masteriyo_is_current_user_manager' ) ) {
 	}
 }
 
+if ( ! function_exists( 'masteriyo_is_current_user_unapproved_instructor' ) ) {
+	/**
+	 * Check if the current user is an instructor who is not (or no longer) approved.
+	 *
+	 * Approval is only the user status, so a role or authorship check that
+	 * should admit approved instructors has to ask this as well. Administrators
+	 * and managers are never reported, whatever their status.
+	 *
+	 * @return boolean
+	 */
+	function masteriyo_is_current_user_unapproved_instructor() {
+		$user = wp_get_current_user();
+
+		if ( ! in_array( 'masteriyo_instructor', (array) ( $user->roles ?? array() ), true ) ) {
+			return false;
+		}
+
+		if ( array_intersect( (array) $user->roles, array( 'administrator', 'masteriyo_manager' ) ) ) {
+			return false;
+		}
+
+		return \Masteriyo\Enums\UserStatus::ACTIVE !== (int) $user->user_status;
+	}
+}
+
 if ( ! function_exists( 'masteriyo_is_current_user_student' ) ) {
 	/**
 	 * Check if the current user is masteriyo student.
@@ -541,14 +566,53 @@ if ( ! function_exists( 'masteriyo_is_current_user_student' ) ) {
 
 if ( ! function_exists( 'masteriyo_is_current_user_instructor' ) ) {
 	/**
-	 * Check if the current user is masteriyo instructor.
+	 * Check if the current user is an approved masteriyo instructor.
+	 *
+	 * An instructor the owner has not approved holds the role but none of its
+	 * powers, so every gate that asks this follows approval. Code that needs the
+	 * role alone, such as the account screens of a pending applicant, asks
+	 * masteriyo_current_user_has_instructor_role().
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return boolean
 	 */
 	function masteriyo_is_current_user_instructor() {
+		return masteriyo_current_user_has_instructor_role() && ! masteriyo_is_current_user_unapproved_instructor();
+	}
+}
+
+if ( ! function_exists( 'masteriyo_current_user_has_instructor_role' ) ) {
+	/**
+	 * Check if the current user holds the masteriyo instructor role, approved or not.
+	 *
+	 * @return boolean
+	 */
+	function masteriyo_current_user_has_instructor_role() {
 		return in_array( 'masteriyo_instructor', wp_get_current_user()->roles, true );
+	}
+}
+
+if ( ! function_exists( 'masteriyo_is_current_user_author_of' ) ) {
+	/**
+	 * Check if the current user wrote something and may act as its author.
+	 *
+	 * An instructor who is not approved keeps no author rights, so a gate that
+	 * grants access to an author must ask this, not compare the IDs itself.
+	 *
+	 * @param int|string $author_id Author user ID of the post, course or comment.
+	 *
+	 * @return boolean
+	 */
+	function masteriyo_is_current_user_author_of( $author_id ) {
+		$current_user_id = get_current_user_id();
+
+		// A guest has user ID 0, which would match an item with no author.
+		if ( ! $current_user_id || absint( $author_id ) !== $current_user_id ) {
+			return false;
+		}
+
+		return ! masteriyo_is_current_user_unapproved_instructor();
 	}
 }
 
@@ -603,6 +667,11 @@ if ( ! function_exists( 'masteriyo_is_current_user_post_author' ) ) {
 	 */
 	function masteriyo_is_current_user_post_author( $post_id ) {
 		$current_user_id = get_current_user_id();
+
+		// Authorship grants instructor powers, which a non-active instructor does not hold.
+		if ( masteriyo_is_current_user_unapproved_instructor() ) {
+			return false;
+		}
 
 		// Guests have user ID 0, which would otherwise match a post with post_author = 0 (e.g. imported/wp-cli-created posts).
 		if ( ! $current_user_id ) {

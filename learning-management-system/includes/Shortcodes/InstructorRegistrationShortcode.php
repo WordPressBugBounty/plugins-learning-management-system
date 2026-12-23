@@ -103,7 +103,7 @@ class InstructorRegistrationShortcode extends Shortcode {
 			);
 		}
 
-		if ( masteriyo_is_current_user_instructor() || InstructorApplyStatus::APPROVED === $status ) {
+		if ( masteriyo_current_user_has_instructor_role() || InstructorApplyStatus::APPROVED === $status ) {
 			return array(
 				'state'   => 'instructor',
 				'message' => __( 'You are already registered as an instructor.', 'learning-management-system' ),

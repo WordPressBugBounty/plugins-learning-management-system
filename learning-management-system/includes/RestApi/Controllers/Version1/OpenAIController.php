@@ -189,6 +189,14 @@ class OpenAIController extends RestController {
 					return new \WP_Error( 'openai_content_generation_failure', __( 'Invalid quiz ID.', 'learning-management-system' ) );
 				}
 
+				if ( ! current_user_can( 'edit_others_courses' ) && ! masteriyo_is_current_user_post_author( $quiz->get_course_id() ) ) {
+					return new \WP_Error(
+						'openai_rest_cannot_edit_quiz',
+						__( 'Sorry, you are not allowed to add questions to this quiz.', 'learning-management-system' ),
+						array( 'status' => rest_authorization_required_code() )
+					);
+				}
+
 				$prompt = masteriyo_generate_quiz_questions_prompt( $prompt, $question_type, $number_of_questions, 1, masteriyo_get_quiz_ai_context( $quiz ) );
 
 				$response = $ai->generate_json( $prompt );

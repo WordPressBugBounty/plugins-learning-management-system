@@ -9,6 +9,7 @@
 
 namespace Masteriyo\RestApi\Controllers\Version1;
 
+use Masteriyo\Repository\AbstractRepository;
 use Masteriyo\ModelException;
 use Masteriyo\Exceptions\RestException;
 
@@ -153,6 +154,12 @@ abstract class CrudController extends RestController {
 				return $object;
 			}
 
+			$error = $this->prepared_object_error( $object, $request, $creating );
+
+			if ( $error ) {
+				return $error;
+			}
+
 			$res = $object->save();
 
 			if ( is_wp_error( $res ) ) {
@@ -171,6 +178,81 @@ abstract class CrudController extends RestController {
 		} catch ( RestException $e ) {
 			return new \WP_Error( $e->getErrorCode(), $e->getMessage(), array( 'status' => $e->getCode() ) );
 		}
+	}
+
+	/**
+	 * The reason a prepared model must not be saved, if any.
+	 *
+	 * Every save_object() override must call this before it saves.
+	 *
+	 * @param \Masteriyo\Database\Model $object   Prepared model.
+	 * @param \WP_REST_Request           $request  Request.
+	 * @param bool                       $creating Whether a new object is being created.
+	 *
+	 * @return \WP_Error|null
+	 */
+	protected function prepared_object_error( $object, $request, $creating ) {
+		// An update must write to the object named in the URL. Whatever the request
+		// body did to the model, refuse to save if it no longer points at that object.
+		if ( ! $creating && ! $this->model_matches_request_id( $object, $request ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_id_mismatch',
+				__( 'Invalid ID.', 'learning-management-system' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! current_user_can( 'edit_others_courses' ) && $this->meta_data_writes_stored_props( $object, $request ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_protected_meta_key',
+				__( 'Sorry, you are not allowed to set this meta key.', 'learning-management-system' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Whether the request's meta_data names a key the repository stores a property in.
+	 *
+	 * Such a key skips the checks on the property's own field: a section sent with
+	 * the meta key `_course_id` would be listed in a course the user does not own.
+	 *
+	 * @param \Masteriyo\Database\Model $object  Prepared model.
+	 * @param \WP_REST_Request           $request Request.
+	 *
+	 * @return bool
+	 */
+	private function meta_data_writes_stored_props( $object, $request ) {
+		$repository = $object->get_repository();
+
+		if ( ! isset( $request['meta_data'] ) || ! is_array( $request['meta_data'] ) || ! $repository instanceof AbstractRepository ) {
+			return false;
+		}
+
+		// The repository lists every property key only after it has read the model's meta.
+		$object->maybe_read_meta_data();
+
+		$keys = array_filter( array_column( $request['meta_data'], 'key' ), 'is_scalar' );
+
+		return masteriyo_is_any_meta_key_in( $keys, $repository->get_internal_meta_keys() );
+	}
+
+	/**
+	 * Whether the model still points at the object whose ID is in the request URL.
+	 *
+	 * @param \Masteriyo\Database\Model $object  Prepared model.
+	 * @param \WP_REST_Request           $request Request.
+	 *
+	 * @return bool
+	 */
+	private function model_matches_request_id( $object, $request ) {
+		if ( ! isset( $request['id'] ) || ! is_numeric( $request['id'] ) ) {
+			return true;
+		}
+
+		return absint( $request['id'] ) === absint( $object->get_id() );
 	}
 
 	/**
@@ -238,6 +320,13 @@ abstract class CrudController extends RestController {
 
 		if ( ! $object || 0 === $object->get_id() ) {
 			return new \WP_Error( "masteriyo_rest_{$this->post_type}_invalid_id", __( 'Invalid ID.', 'learning-management-system' ), array( 'status' => 400 ) );
+		}
+
+		// Preparing the model can already save data, so refuse the request before that.
+		$error = $this->prepared_object_error( $object, $request, false );
+
+		if ( $error ) {
+			return $error;
 		}
 
 		$object = $this->save_object( $request, false );

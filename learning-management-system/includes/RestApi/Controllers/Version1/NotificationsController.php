@@ -687,10 +687,6 @@ class NotificationsController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		$notification = $this->get_object( absint( $request['id'] ) );
 
 		if ( ! $notification ) {
@@ -698,9 +694,13 @@ class NotificationsController extends CrudController {
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		if ( get_current_user_id() !== $notification->get_user_id() ) {
@@ -731,10 +731,6 @@ class NotificationsController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		$notification = $this->get_object( absint( $request['id'] ) );
 
 		if ( ! $notification ) {
@@ -742,9 +738,13 @@ class NotificationsController extends CrudController {
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		if ( get_current_user_id() !== $notification->get_user_id() ) {
@@ -808,6 +808,18 @@ class NotificationsController extends CrudController {
 			);
 		}
 
+		$notification = $this->get_object( absint( $request['id'] ) );
+
+		if ( ! $notification ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_id',
+				__( 'Invalid ID.', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
 			return true;
 		}
@@ -816,18 +828,6 @@ class NotificationsController extends CrudController {
 			return new \WP_Error(
 				'masteriyo_user_not_logged_in',
 				__( 'Sorry, you cannot list resources.', 'learning-management-system' ),
-				array(
-					'status' => rest_authorization_required_code(),
-				)
-			);
-		}
-
-		$notification = $this->get_object( absint( $request['id'] ) );
-
-		if ( ! $notification ) {
-			return new \WP_Error(
-				'masteriyo_rest_invalid_id',
-				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
 					'status' => rest_authorization_required_code(),
 				)

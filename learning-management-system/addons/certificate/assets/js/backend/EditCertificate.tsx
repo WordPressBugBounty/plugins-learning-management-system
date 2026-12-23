@@ -96,7 +96,7 @@ const EditCertificateInner: React.FC = () => {
 
 	const certificateQuery = useQuery({
 		queryKey: [`certificate${certificateId}`, certificateId],
-		queryFn: () => certificateAPI.get(`${certificateId}?context=edit`),
+		queryFn: () => certificateAPI.get(certificateId, 'edit'),
 		initialData: stateData,
 		staleTime: stateData ? Infinity : 0,
 	});

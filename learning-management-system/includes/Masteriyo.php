@@ -1239,7 +1239,7 @@ class Masteriyo {
 					$user_courses->set_object_read( true );
 				}
 
-				if ( ! empty( $user_courses ) && ! masteriyo_is_current_user_admin() && ! masteriyo_is_current_user_instructor() ) {
+				if ( ! empty( $user_courses ) && ! masteriyo_is_current_user_admin() && ! masteriyo_current_user_has_instructor_role() ) {
 					$user = get_user_by( 'id', absint( get_current_user_id() ) );
 
 					if ( $user && ! in_array( Roles::STUDENT, (array) $user->roles, true ) ) {

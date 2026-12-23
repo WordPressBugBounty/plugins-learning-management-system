@@ -499,7 +499,7 @@ class GroupsController extends PostsController {
 
 		$post_id = (int) $request['id'];
 
-		if ( ! $post_id ) {
+		if ( ! $post_id || ! get_post( $post_id ) ) {
 			return new \WP_Error(
 				'masteriyo_invalid_post_id',
 				__( 'Invalid post ID or post does not exist.', 'learning-management-system' ),

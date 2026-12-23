@@ -630,6 +630,11 @@ class QuizAttemptsController extends CrudController {
 			$args['user_id'] = get_current_user_id();
 		}
 
+		// A pending or inactive instructor holds the role but no authority: they read their own attempts like a student.
+		if ( masteriyo_current_user_has_instructor_role() && ! masteriyo_is_current_user_instructor() ) {
+			$args['user_id'] = get_current_user_id();
+		}
+
 		if ( masteriyo_is_current_user_instructor() ) {
 			$current_user_id = get_current_user_id();
 
@@ -1133,6 +1138,10 @@ class QuizAttemptsController extends CrudController {
 			$quiz_attempt->set_quiz_id( $request['quiz_id'] );
 		}
 
+		if ( $creating ) {
+			$this->set_course_from_quiz( $quiz_attempt );
+		}
+
 		if ( isset( $request['user_id'] ) ) {
 			$quiz_attempt->set_user_id( $request['user_id'] );
 		}
@@ -1201,6 +1210,51 @@ class QuizAttemptsController extends CrudController {
 
 
 	/**
+	 * Store the quiz's course on a new attempt that names no course.
+	 *
+	 * @param \Masteriyo\Models\QuizAttempt $quiz_attempt Quiz attempt.
+	 */
+	private function set_course_from_quiz( $quiz_attempt ) {
+		if ( $quiz_attempt->get_course_id() ) {
+			return;
+		}
+
+		$quiz = masteriyo_get_quiz( $quiz_attempt->get_quiz_id() );
+
+		if ( $quiz ) {
+			$quiz_attempt->set_course_id( $quiz->get_course_id() );
+		}
+	}
+
+	/**
+	 * Return a 404 error when the course an attempt belongs to is gone.
+	 *
+	 * Attempts created without a course ID before this check were stored with course 0; their quiz's course is used.
+	 *
+	 * @param \Masteriyo\Models\QuizAttempt $attempt Quiz attempt.
+	 *
+	 * @return \WP_Error|null
+	 */
+	private function missing_attempt_course_error( $attempt ) {
+		$course_id = absint( $attempt->get_course_id() );
+
+		if ( ! $course_id ) {
+			$quiz      = masteriyo_get_quiz( $attempt->get_quiz_id() );
+			$course_id = $quiz ? absint( $quiz->get_course_id() ) : 0;
+		}
+
+		if ( $course_id && is_null( masteriyo_get_course( $course_id ) ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->object_type}_invalid_id",
+				__( 'Invalid ID.', 'learning-management-system' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		return null;
+	}
+
+	/**
 	 * Check if a given request has access to delete an item.
 	 *
 	 * @since 1.4.7
@@ -1209,6 +1263,23 @@ class QuizAttemptsController extends CrudController {
 	 * @return WP_Error|boolean
 	 */
 	public function delete_item_permissions_check( $request ) {
+		$attempt_id = absint( $request['id'] );
+		$attempt    = $this->get_object( $attempt_id );
+
+		if ( ! $attempt ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->object_type}_invalid_id",
+				__( 'Invalid ID.', 'learning-management-system' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		$course_error = $this->missing_attempt_course_error( $attempt );
+
+		if ( $course_error ) {
+			return $course_error;
+		}
+
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
 			return true;
 		}
@@ -1222,17 +1293,6 @@ class QuizAttemptsController extends CrudController {
 				array(
 					'status' => rest_authorization_required_code(),
 				)
-			);
-		}
-
-		$attempt_id = absint( $request['id'] );
-		$attempt    = $this->get_object( $attempt_id );
-
-		if ( ! $attempt ) {
-			return new \WP_Error(
-				"masteriyo_rest_{$this->object_type}_invalid_id",
-				__( 'Invalid ID.', 'learning-management-system' ),
-				array( 'status' => 404 )
 			);
 		}
 
@@ -1269,10 +1329,6 @@ class QuizAttemptsController extends CrudController {
 	 * @return \WP_Error|boolean
 	 */
 	public function update_item_permissions_check( $request ) {
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		$quiz_attempt = $this->get_object( absint( $request['id'] ) );
 
 		if ( ! is_object( $quiz_attempt ) ) {
@@ -1280,9 +1336,25 @@ class QuizAttemptsController extends CrudController {
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
+		}
+
+		$target_error = $this->missing_update_target_error( $request );
+
+		if ( $target_error ) {
+			return $target_error;
+		}
+
+		$course_error = $this->missing_attempt_course_error( $quiz_attempt );
+
+		if ( $course_error ) {
+			return $course_error;
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		$instructor = masteriyo_get_current_instructor();
@@ -1297,7 +1369,7 @@ class QuizAttemptsController extends CrudController {
 			);
 		}
 
-		if ( ! masteriyo_is_current_user_post_author( $quiz_attempt->get_course_id() ) ) {
+		if ( ! $this->is_author_of_update_courses( $request, $quiz_attempt ) ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_update',
 				__( 'Sorry, you are not allowed to update this resource.', 'learning-management-system' ),
@@ -1305,6 +1377,65 @@ class QuizAttemptsController extends CrudController {
 					'status' => rest_authorization_required_code(),
 				)
 			);
+		}
+
+		return true;
+	}
+
+	/**
+	 * Return a 404 error when an update names a quiz or course that does not exist.
+	 *
+	 * @param \WP_REST_Request $request Full details about the request.
+	 *
+	 * @return \WP_Error|null
+	 */
+	private function missing_update_target_error( \WP_REST_Request $request ): ?\WP_Error {
+		if ( isset( $request['quiz_id'] ) && is_null( masteriyo_get_quiz( absint( $request['quiz_id'] ) ) ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_id',
+				__( 'Quiz does not exist.', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		if ( isset( $request['course_id'] ) && is_null( masteriyo_get_course( absint( $request['course_id'] ) ) ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_id',
+				__( 'Course does not exist.', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Check that the user teaches the attempt's course and the course and quiz the update names.
+	 *
+	 * @param \WP_REST_Request              $request      Full details about the request.
+	 * @param \Masteriyo\Models\QuizAttempt $quiz_attempt Stored quiz attempt.
+	 *
+	 * @return bool
+	 */
+	private function is_author_of_update_courses( \WP_REST_Request $request, QuizAttempt $quiz_attempt ): bool {
+		$course_ids = array( $quiz_attempt->get_course_id() );
+
+		if ( isset( $request['course_id'] ) ) {
+			$course_ids[] = absint( $request['course_id'] );
+		}
+
+		if ( isset( $request['quiz_id'] ) ) {
+			$course_ids[] = masteriyo_get_quiz( absint( $request['quiz_id'] ) )->get_course_id();
+		}
+
+		foreach ( $course_ids as $course_id ) {
+			if ( ! masteriyo_is_current_user_post_author( $course_id ) ) {
+				return false;
+			}
 		}
 
 		return true;

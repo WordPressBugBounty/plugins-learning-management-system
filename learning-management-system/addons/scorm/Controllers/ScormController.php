@@ -377,6 +377,10 @@ class ScormController extends RestController {
 
 		$post = get_post( (int) $request['id'] );
 
+		if ( ! $post ) {
+			return $this->invalid_id_error();
+		}
+
 		if ( $post && ! $this->permission->rest_check_post_permissions( PostType::COURSE, 'delete', $post->ID ) ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_delete',

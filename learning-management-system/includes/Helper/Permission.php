@@ -75,7 +75,7 @@ class Permission {
 		if ( 'revision' === $taxonomy ) {
 			$permission = false;
 		} else { // phpcs:ignore Universal.ControlStructures.DisallowLonelyIf.Found
-			if ( 'edit' === $context && masteriyo_is_current_user_instructor() && ! masteriyo_is_current_user_manager() && ! masteriyo_is_current_user_admin() ) {
+			if ( 'edit' === $context && masteriyo_current_user_has_instructor_role() && ! masteriyo_is_current_user_manager() && ! masteriyo_is_current_user_admin() ) {
 				$permission = false;
 			} else {
 				$cap             = $contexts[ $context ];

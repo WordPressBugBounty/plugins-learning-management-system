@@ -427,7 +427,7 @@ class CourseQuestionAnswersController extends CommentsController {
 	 * @return bool
 	 */
 	protected function current_user_can_read_course_qa( $question_answer ) {
-		if ( $this->can_view_contact_info( $question_answer ) ) {
+		if ( $question_answer->is_created_by_current_user() || $this->can_view_contact_info( $question_answer ) ) {
 			return true;
 		}
 
@@ -440,8 +440,9 @@ class CourseQuestionAnswersController extends CommentsController {
 	/**
 	 * Whether the current user may see a question-answerer's contact details.
 	 *
-	 * Restricted to admins, managers, the course's instructors, and the author
-	 * themselves so a student cannot read another user's email or IP.
+	 * Restricted to admins, managers and the course's instructors, as for reviews.
+	 * The author reads their own question through `current_user_can_read_course_qa()`,
+	 * which is a separate check.
 	 *
 	 * @param \Masteriyo\Models\CourseQuestionAnswer $course_qa Course question-answer instance.
 	 *
@@ -449,10 +450,6 @@ class CourseQuestionAnswersController extends CommentsController {
 	 */
 	protected function can_view_contact_info( $course_qa ) {
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
-		if ( $course_qa->is_created_by_current_user() ) {
 			return true;
 		}
 
@@ -716,8 +713,8 @@ class CourseQuestionAnswersController extends CommentsController {
 			$mto_course_qa->set_parent( $request['parent'] );
 		}
 
-		// User ID.
-		if ( isset( $request['user_id'] ) ) {
+		// The author is set on create; afterwards only an admin or a manager may change it.
+		if ( isset( $request['user_id'] ) && ( $creating || masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) ) {
 			$mto_course_qa->set_user_id( $request['user_id'] );
 		}
 
@@ -802,6 +799,12 @@ class CourseQuestionAnswersController extends CommentsController {
 			);
 		}
 
+		$question_answer = $this->get_object( absint( $request['id'] ) );
+
+		if ( ! is_object( $question_answer ) ) {
+			return $this->invalid_id_error();
+		}
+
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
 			return true;
 		}
@@ -816,9 +819,7 @@ class CourseQuestionAnswersController extends CommentsController {
 			);
 		}
 
-		$question_answer = $this->get_object( absint( $request['id'] ) );
-
-		if ( ! is_object( $question_answer ) || ! $this->current_user_can_read_course_qa( $question_answer ) ) {
+		if ( ! $this->current_user_can_read_course_qa( $question_answer ) ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_read',
 				__( 'Sorry, you are not allowed to read resources.', 'learning-management-system' ),
@@ -847,6 +848,22 @@ class CourseQuestionAnswersController extends CommentsController {
 			);
 		}
 
+		$course = masteriyo_get_course( absint( $request['course_id'] ) );
+
+		if ( ! $course ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_course_id',
+				__( 'Invalid course ID.', 'learning-management-system' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		$parent_ok = $this->check_parent( $request['parent'], $course->get_id() );
+
+		if ( true !== $parent_ok ) {
+			return $parent_ok;
+		}
+
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
 			return true;
 		}
@@ -858,6 +875,22 @@ class CourseQuestionAnswersController extends CommentsController {
 				array(
 					'status' => rest_authorization_required_code(),
 				)
+			);
+		}
+
+		if ( absint( $request['user_id'] ) && absint( $request['user_id'] ) !== get_current_user_id() ) {
+			return new \WP_Error(
+				'masteriyo_rest_cannot_create',
+				__( 'Sorry, you can only post as yourself.', 'learning-management-system' ),
+				array( 'status' => rest_authorization_required_code() )
+			);
+		}
+
+		if ( ! in_array( $course->get_id(), $this->get_current_instructor_course_ids(), true ) && ! masteriyo_can_start_course( $course ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_cannot_create',
+				__( 'Sorry, you cannot post in this course.', 'learning-management-system' ),
+				array( 'status' => rest_authorization_required_code() )
 			);
 		}
 
@@ -880,20 +913,14 @@ class CourseQuestionAnswersController extends CommentsController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		$question_answer = $this->get_object( absint( $request['id'] ) );
 
 		if ( ! is_object( $question_answer ) ) {
-			return new \WP_Error(
-				'masteriyo_rest_invalid_id',
-				__( 'Invalid ID.', 'learning-management-system' ),
-				array(
-					'status' => rest_authorization_required_code(),
-				)
-			);
+			return $this->invalid_id_error();
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		if ( get_current_user_id() !== $question_answer->get_user_id() ) {
@@ -938,13 +965,7 @@ class CourseQuestionAnswersController extends CommentsController {
 		$question_answer = $this->get_object( absint( $request['id'] ) );
 
 		if ( ! is_object( $question_answer ) ) {
-			return new \WP_Error(
-				'masteriyo_rest_invalid_id',
-				__( 'Invalid ID.', 'learning-management-system' ),
-				array(
-					'status' => rest_authorization_required_code(),
-				)
-			);
+			return $this->invalid_id_error();
 		}
 
 		if ( ! $this->permission->rest_check_course_qas_permissions( 'edit', absint( $request['id'] ) ) ) {
@@ -955,6 +976,10 @@ class CourseQuestionAnswersController extends CommentsController {
 					'status' => rest_authorization_required_code(),
 				)
 			);
+		}
+
+		if ( isset( $request['parent'] ) && absint( $request['parent'] ) !== absint( $question_answer->get_parent( 'edit' ) ) ) {
+			return $this->check_parent( $request['parent'], $question_answer->get_course_id( 'edit' ), $question_answer->get_id() );
 		}
 
 		return true;
@@ -1130,5 +1155,33 @@ class CourseQuestionAnswersController extends CommentsController {
 		$active = array_intersect( $this->get_staff_answered_questions( $course_ids ), array( CommentStatus::APPROVE, CommentStatus::HOLD ) );
 
 		return max( 0, $total - count( $active ) );
+	}
+
+	/**
+	 * Check that a reply stays in the thread of its own course.
+	 *
+	 * @param mixed $parent_id Requested parent ID; 0 means no parent.
+	 * @param int   $course_id Course the entry belongs to.
+	 * @param int   $self_id   ID of the entry being edited, 0 on create.
+	 * @return true|\WP_Error
+	 */
+	protected function check_parent( $parent_id, $course_id, $self_id = 0 ) {
+		$parent_id = absint( $parent_id );
+
+		if ( ! $parent_id ) {
+			return true;
+		}
+
+		$parent = get_comment( $parent_id );
+
+		if ( $parent_id === absint( $self_id ) || ! $parent || 'mto_course_qa' !== $parent->comment_type || absint( $parent->comment_post_ID ) !== absint( $course_id ) ) {
+			return new \WP_Error(
+				'masteriyo_rest_invalid_parent',
+				__( 'The question does not belong to this course.', 'learning-management-system' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return true;
 	}
 }

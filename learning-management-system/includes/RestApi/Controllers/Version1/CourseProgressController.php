@@ -231,11 +231,23 @@ class CourseProgressController extends CrudController {
 
 		$lesson_id = $request->get_param( 'lesson_id' );
 
-		$lesson = masteriyo_get_lesson( $lesson_id );
+		// Only a positive whole number names a lesson; absint() would turn -5 into lesson 5.
+		if ( is_bool( $lesson_id ) || ! is_scalar( $lesson_id ) || ! preg_match( '/^[1-9][0-9]*$/', (string) $lesson_id ) ) {
+			return new \WP_Error( 'masteriyo_rest_invalid_lesson', __( 'The specified lesson does not exist.', 'learning-management-system' ), array( 'status' => 400 ) );
+		}
+
+		$lesson = masteriyo_get_lesson( absint( $lesson_id ) );
 
 		if ( ! $lesson ) {
 			return new \WP_Error( 'masteriyo_rest_invalid_lesson', __( 'The specified lesson does not exist.', 'learning-management-system' ), array( 'status' => 404 ) );
 		}
+
+		// The permission check approved this course, so only its own lessons may be written.
+		if ( absint( $lesson->get_course_id() ) !== $course_id ) {
+			return new \WP_Error( 'masteriyo_rest_invalid_lesson', __( 'The lesson does not belong to this course.', 'learning-management-system' ), array( 'status' => 400 ) );
+		}
+
+		$lesson_id = $lesson->get_id();
 
 		$data_to_be_updated = array();
 
@@ -768,13 +780,7 @@ class CourseProgressController extends CrudController {
 		}
 
 		try {
-			$user_id = $this->validate_user_id( $request, $creating );
-			$course_progress->set_user_id( $user_id );
-
-			$course_id = $this->validate_course_id( $request, $creating );
-			if ( ! is_null( $course_id ) ) {
-				$course_progress->set_course_id( $course_id );
-			}
+			$this->set_user_and_course( $course_progress, $request, $creating );
 		} catch ( RestException $e ) {
 			return new WP_Error( $e->getErrorCode(), $e->getMessage(), array( 'status' => $e->getCode() ) );
 		}
@@ -985,21 +991,56 @@ class CourseProgressController extends CrudController {
 
 		$progress = masteriyo_get_course_progress( (int) $request['id'] );
 
-		if ( $progress && masteriyo_get_current_user_id() === $progress->get_user_id() ) {
+		if ( ! $progress ) {
+			return $this->invalid_id_error();
+		}
+
+		if ( ! $this->can_save_to_requested_course( $request, $progress ) ) {
+			return $this->cannot_update_error();
+		}
+
+		if ( masteriyo_get_current_user_id() === $progress->get_user_id() ) {
 			return true;
 		}
 
-		if ( $progress && ! $this->permission->rest_check_course_progress_permissions( 'update', $request['id'] ) ) {
-			return new WP_Error(
-				'masteriyo_rest_cannot_update',
-				__( 'Sorry, you are not allowed to update resources.', 'learning-management-system' ),
-				array(
-					'status' => rest_authorization_required_code(),
-				)
-			);
+		if ( ! $this->permission->rest_check_course_progress_permissions( 'update', $request['id'] ) ) {
+			return $this->cannot_update_error();
 		}
 
 		return true;
+	}
+
+	/**
+	 * Check that an update keeps the progress in its course, unless an administrator or manager moves it.
+	 *
+	 * @param WP_REST_Request                  $request  Full details about the request.
+	 * @param \Masteriyo\Models\CourseProgress $progress Stored course progress.
+	 *
+	 * @return bool
+	 */
+	private function can_save_to_requested_course( WP_REST_Request $request, CourseProgress $progress ): bool {
+		$course_id = absint( $request['course_id'] );
+
+		if ( ! $course_id || $course_id === $progress->get_course_id() ) {
+			return true;
+		}
+
+		return masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager();
+	}
+
+	/**
+	 * Return the error for an update the user may not make.
+	 *
+	 * @return WP_Error
+	 */
+	private function cannot_update_error(): WP_Error {
+		return new WP_Error(
+			'masteriyo_rest_cannot_update',
+			__( 'Sorry, you are not allowed to update resources.', 'learning-management-system' ),
+			array(
+				'status' => rest_authorization_required_code(),
+			)
+		);
 	}
 
 	/**
@@ -1019,6 +1060,10 @@ class CourseProgressController extends CrudController {
 		}
 
 		$progress = masteriyo_get_course_progress( (int) $request['id'] );
+
+		if ( ! $progress ) {
+			return $this->invalid_id_error();
+		}
 
 		if ( $progress && ! $this->permission->rest_check_course_progress_permissions( 'delete', $request['id'] ) ) {
 			return new WP_Error(
@@ -1046,6 +1091,28 @@ class CourseProgressController extends CrudController {
 	 */
 	protected function check_item_permission( $object_type, $context = 'read', $object_id = 0 ) {
 		return true;
+	}
+
+	/**
+	 * Set the requested user and course on a progress.
+	 *
+	 * @param \Masteriyo\Models\CourseProgress $course_progress Course progress object.
+	 * @param WP_REST_Request                  $request         Request object.
+	 * @param bool                             $creating        If is creating a new object.
+	 *
+	 * @throws RestException If the user or the course is invalid.
+	 */
+	private function set_user_and_course( CourseProgress $course_progress, WP_REST_Request $request, bool $creating ): void {
+		// An update that names no user keeps the stored one.
+		if ( $creating || ! empty( $request['user_id'] ) ) {
+			$course_progress->set_user_id( $this->validate_user_id( $request, $creating ) );
+		}
+
+		$course_id = $this->validate_course_id( $request, $creating );
+
+		if ( ! is_null( $course_id ) ) {
+			$course_progress->set_course_id( $course_id );
+		}
 	}
 
 	/**

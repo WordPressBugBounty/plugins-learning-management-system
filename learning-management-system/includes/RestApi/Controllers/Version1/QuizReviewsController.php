@@ -14,11 +14,16 @@ defined( 'ABSPATH' ) || exit;
 
 use Masteriyo\Helper\Permission;
 use Masteriyo\Enums\CommentStatus;
+use Masteriyo\Traits\ReviewParent;
+use Masteriyo\Traits\ReviewReadAccess;
 
 /**
  * Main class for Quiz CommentController.
  */
 class QuizReviewsController extends CommentsController {
+	use ReviewParent;
+	use ReviewReadAccess;
+
 	/**
 	 * Endpoint namespace.
 	 *
@@ -279,6 +284,7 @@ class QuizReviewsController extends CommentsController {
 			} else {
 				$id = is_a( $object, '\WP_Comment' ) ? $object->comment_ID : $object->get_id();
 			}
+			/** @var \Masteriyo\Models\QuizReview $quiz_review */
 			$quiz_review = masteriyo( 'quiz_review' );
 			$quiz_review->set_id( $id );
 			$quiz_review_repo = masteriyo( 'quiz_review.store' );
@@ -287,7 +293,32 @@ class QuizReviewsController extends CommentsController {
 			return false;
 		}
 
+		// An ID of any other comment is not a quiz review.
+		if ( $this->comment_type !== $quiz_review->get_type( 'edit' ) ) {
+			return false;
+		}
+
 		return $quiz_review;
+	}
+
+	/**
+	 * The ID of the course a review belongs to, through its quiz.
+	 *
+	 * @param \Masteriyo\Models\QuizReview $review Quiz review.
+	 * @return int
+	 */
+	protected function get_review_course_id( $review ) {
+		return absint( get_post_meta( absint( $review->get_quiz_id( 'edit' ) ), '_course_id', true ) );
+	}
+
+	/**
+	 * The ID of the quiz a review is about.
+	 *
+	 * @param \Masteriyo\Models\QuizReview $review Quiz review.
+	 * @return int
+	 */
+	protected function get_review_target_id( $review ) {
+		return absint( $review->get_quiz_id( 'edit' ) );
 	}
 
 	/**
@@ -418,22 +449,23 @@ class QuizReviewsController extends CommentsController {
 	 * @return array
 	 */
 	protected function get_quiz_review_data( $quiz_review, $context = 'view' ) {
-		$author = masteriyo_get_user( $quiz_review->get_author_id( $context ) );
+		$author                = masteriyo_get_user( $quiz_review->get_author_id( $context ) );
+		$can_view_contact_info = $this->can_view_review_contact_info( $quiz_review );
 
 		$data = array(
 			'id'                => $quiz_review->get_id(),
 			'author_id'         => $quiz_review->get_author_id( $context ),
 			'author_name'       => $quiz_review->get_author_name( $context ),
-			'author_email'      => $quiz_review->get_author_email( $context ),
+			'author_email'      => $can_view_contact_info ? $quiz_review->get_author_email( $context ) : '',
 			'author_url'        => $quiz_review->get_author_url( $context ),
 			'author_avatar_url' => is_wp_error( $author ) ? '' : $author->get_avatar_url(),
-			'ip_address'        => $quiz_review->get_ip_address( $context ),
+			'ip_address'        => $can_view_contact_info ? $quiz_review->get_ip_address( $context ) : '',
 			'date_created'      => masteriyo_rest_prepare_date_response( $quiz_review->get_date_created( $context ) ),
 			'title'             => $quiz_review->get_title( $context ),
 			'description'       => $quiz_review->get_content( $context ),
 			'rating'            => $quiz_review->get_rating( $context ),
 			'status'            => $quiz_review->get_status( $context ),
-			'agent'             => $quiz_review->get_agent( $context ),
+			'agent'             => $can_view_contact_info ? $quiz_review->get_agent( $context ) : '',
 			'type'              => $quiz_review->get_type( $context ),
 			'parent'            => $quiz_review->get_parent( $context ),
 			'quiz'              => null,
@@ -822,7 +854,7 @@ class QuizReviewsController extends CommentsController {
 			);
 		}
 
-		return true;
+		return $this->check_review_read_access( $request );
 	}
 
 	/**
@@ -839,6 +871,24 @@ class QuizReviewsController extends CommentsController {
 				'masteriyo_null_permission',
 				__( 'Sorry, the permission object for this resource is null.', 'learning-management-system' )
 			);
+		}
+
+		$quiz = masteriyo_get_quiz( absint( $request['quiz_id'] ) );
+
+		if ( is_null( $quiz ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->object_type}_invalid_id",
+				__( 'Invalid quiz ID', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		$parent_check = $this->check_review_parent( isset( $request['parent'] ) ? $request['parent'] : 0, $quiz->get_id() );
+
+		if ( is_wp_error( $parent_check ) ) {
+			return $parent_check;
 		}
 
 		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
@@ -871,18 +921,6 @@ class QuizReviewsController extends CommentsController {
 				__( 'Sorry, you are not allowed to create quiz reviews for others.', 'learning-management-system' ),
 				array(
 					'status' => rest_authorization_required_code(),
-				)
-			);
-		}
-
-		$quiz = masteriyo_get_quiz( absint( $request['quiz_id'] ) );
-
-		if ( is_null( $quiz ) ) {
-			return new \WP_Error(
-				"masteriyo_rest_{$this->post_type}_invalid_id",
-				__( 'Invalid quiz ID', 'learning-management-system' ),
-				array(
-					'status' => 404,
 				)
 			);
 		}
@@ -926,9 +964,6 @@ class QuizReviewsController extends CommentsController {
 		//      )
 		//  );
 		// }
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
 		$review = $this->get_object( absint( $request['id'] ) );
 
 		if ( ! is_object( $review ) ) {
@@ -936,9 +971,23 @@ class QuizReviewsController extends CommentsController {
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
+		}
+
+		if ( is_null( masteriyo_get_quiz( $review->get_quiz_id() ) ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->object_type}_invalid_id",
+				__( 'Invalid quiz ID', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		if ( get_current_user_id() !== $review->get_author_id() ) {
@@ -987,9 +1036,35 @@ class QuizReviewsController extends CommentsController {
 				'masteriyo_rest_invalid_id',
 				__( 'Invalid ID.', 'learning-management-system' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => 404,
 				)
 			);
+		}
+
+		if ( is_null( masteriyo_get_quiz( $review->get_quiz_id() ) ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->object_type}_invalid_id",
+				__( 'Invalid quiz ID', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		if ( isset( $request['quiz_id'] ) && is_null( masteriyo_get_quiz( absint( $request['quiz_id'] ) ) ) ) {
+			return new \WP_Error(
+				"masteriyo_rest_{$this->object_type}_invalid_id",
+				__( 'Invalid quiz ID', 'learning-management-system' ),
+				array(
+					'status' => 404,
+				)
+			);
+		}
+
+		$parent_check = $this->check_review_parent( isset( $request['parent'] ) ? $request['parent'] : 0, $review->get_quiz_id(), $review->get_id() );
+
+		if ( is_wp_error( $parent_check ) ) {
+			return $parent_check;
 		}
 
 		// $rating = absint( $request['rating'] );

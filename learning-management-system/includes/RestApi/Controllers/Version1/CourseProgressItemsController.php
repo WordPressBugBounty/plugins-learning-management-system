@@ -602,10 +602,6 @@ class CourseProgressItemsController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		if ( ! is_user_logged_in() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_read',
@@ -616,12 +612,12 @@ class CourseProgressItemsController extends CrudController {
 
 		$item = masteriyo_get_course_progress_item( absint( $request['id'] ) );
 
-		if ( ! is_object( $item ) ) {
-			return new \WP_Error(
-				'masteriyo_rest_invalid_id',
-				__( 'Invalid ID.', 'learning-management-system' ),
-				array( 'status' => rest_authorization_required_code() )
-			);
+		if ( ! $item || is_wp_error( $item ) ) {
+			return $this->invalid_id_error();
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
 		}
 
 		if ( get_current_user_id() !== $item->get_user_id() ) {
@@ -824,10 +820,6 @@ class CourseProgressItemsController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		if ( ! is_user_logged_in() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_update',
@@ -838,7 +830,15 @@ class CourseProgressItemsController extends CrudController {
 
 		$item = masteriyo_get_course_progress_item( absint( $request['id'] ) );
 
-		if ( is_object( $item ) && get_current_user_id() !== $item->get_user_id() ) {
+		if ( ! $item || is_wp_error( $item ) ) {
+			return $this->invalid_id_error();
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
+		}
+
+		if ( get_current_user_id() !== $item->get_user_id() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_update',
 				__( 'Sorry, you are not allowed to update resources.', 'learning-management-system' ),
@@ -872,10 +872,6 @@ class CourseProgressItemsController extends CrudController {
 			);
 		}
 
-		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
-			return true;
-		}
-
 		if ( ! is_user_logged_in() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_delete',
@@ -886,7 +882,15 @@ class CourseProgressItemsController extends CrudController {
 
 		$item = masteriyo_get_course_progress_item( absint( $request['id'] ) );
 
-		if ( is_object( $item ) && get_current_user_id() !== $item->get_user_id() ) {
+		if ( ! $item || is_wp_error( $item ) ) {
+			return $this->invalid_id_error();
+		}
+
+		if ( masteriyo_is_current_user_admin() || masteriyo_is_current_user_manager() ) {
+			return true;
+		}
+
+		if ( get_current_user_id() !== $item->get_user_id() ) {
 			return new \WP_Error(
 				'masteriyo_rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete resources.', 'learning-management-system' ),
